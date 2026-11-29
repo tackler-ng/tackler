@@ -1,0 +1,34 @@
+{
+  "title": "BALANCE (TEST)",
+  "balances": [
+    {
+      "accountSum": "-1.00",
+      "account": "a0:a1"
+    },
+    {
+      "accountSum": "1.00",
+      "account": "a0:a1:a2:a3:a4:a5:a6"
+    },
+    {
+      "accountSum": "-1.00",
+      "account": "a0:a1:a2:a3:a4:a5:a6:a7:a8"
+    },
+    {
+      "accountSum": "1.00",
+      "account": "e0:e1:e2"
+    },
+    {
+      "accountSum": "-1.00",
+      "account": "e0:e1:e2:e3"
+    },
+    {
+      "accountSum": "1.00",
+      "account": "e0:e1:e2:e3:e4:e5"
+    }
+  ],
+  "deltas": [
+    {
+      "delta": "0.00"
+    }
+  ]
+}

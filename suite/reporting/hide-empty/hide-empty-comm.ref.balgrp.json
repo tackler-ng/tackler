@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "items": [
+      {
+        "TimeZoneInfo": {
+          "zoneId": "UTC"
+        }
+      },
+      {
+        "PriceRecords": {
+          "rates": [
+            {
+              "ts": "2026-01-01T00:00:00+00:00[UTC]",
+              "source": "ACME",
+              "rate": "100",
+              "target": "€"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "title": "BALANCE GROUP (TEST)",
+  "groups": [
+    {
+      "title": "2026",
+      "balances": [
+        {
+          "accountSum": "0.00",
+          "accountTreeSum": "-1.00",
+          "account": "a0",
+          "commodity": "€"
+        },
+        {
+          "accountSum": "-1.00",
+          "accountTreeSum": "-1.00",
+          "account": "a0:a1",
+          "commodity": "€"
+        },
+        {
+          "accountSum": "100.00",
+          "accountTreeSum": "0.00",
+          "account": "a0:a1:a2:a3:a4:a5:a6",
+          "commodity": "€"
+        },
+        {
+          "accountSum": "0.00",
+          "accountTreeSum": "-100.00",
+          "account": "a0:a1:a2:a3:a4:a5:a6:a7",
+          "commodity": "€"
+        },
+        {
+          "accountSum": "-100.00",
+          "accountTreeSum": "-100.00",
+          "account": "a0:a1:a2:a3:a4:a5:a6:a7:a8",
+          "commodity": "€"
+        },
+        {
+          "accountSum": "0.00",
+          "accountTreeSum": "1.00",
+          "account": "e0",
+          "commodity": "€"
+        },
+        {
+          "accountSum": "0.00",
+          "accountTreeSum": "1.00",
+          "account": "e0:e1",
+          "commodity": "€"
+        },
+        {
+          "accountSum": "1.00",
+          "accountTreeSum": "1.00",
+          "account": "e0:e1:e2",
+          "commodity": "€"
+        },
+        {
+          "accountSum": "-100.00",
+          "accountTreeSum": "0.00",
+          "account": "e0:e1:e2:e3",
+          "commodity": "€"
+        },
+        {
+          "accountSum": "0.00",
+          "accountTreeSum": "100.00",
+          "account": "e0:e1:e2:e3:e4",
+          "commodity": "€"
+        },
+        {
+          "accountSum": "100.00",
+          "accountTreeSum": "100.00",
+          "account": "e0:e1:e2:e3:e4:e5",
+          "commodity": "€"
+        }
+      ],
+      "deltas": [
+        {
+          "delta": "0.00",
+          "commodity": "€"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "metadata": {
+    "items": [
+      {
+        "TimeZoneInfo": {
+          "zoneId": "UTC"
+        }
+      }
+    ]
+  },
+  "title": "REGISTER (TEST)",
+  "transactions": [
+    {
+      "displayTime": "2026-12-01",
+      "txn": {
+        "timestamp": "2026-12-01T00:00:00+00:00[UTC]"
+      },
+      "postings": [
+        {
+          "account": "a0:a1",
+          "amount": "-1.00",
+          "runningTotal": "-1.00"
+        },
+        {
+          "account": "e0:e1:e2",
+          "amount": "1.00",
+          "runningTotal": "1.00"
+        }
+      ]
+    },
+    {
+      "displayTime": "2026-12-02",
+      "txn": {
+        "timestamp": "2026-12-02T00:00:00+00:00[UTC]"
+      },
+      "postings": [
+        {
+          "account": "a0:a1:a2:a3:a4:a5:a6:a7:a8",
+          "amount": "-1.00",
+          "runningTotal": "-1.00"
+        },
+        {
+          "account": "e0:e1:e2:e3:e4:e5",
+          "amount": "1.00",
+          "runningTotal": "1.00"
+        }
+      ]
+    },
+    {
+      "displayTime": "2026-12-03",
+      "txn": {
+        "timestamp": "2026-12-03T00:00:00+00:00[UTC]"
+      },
+      "postings": [
+        {
+          "account": "a0:a1:a2:a3:a4:a5:a6",
+          "amount": "1.00",
+          "runningTotal": "1.00"
+        },
+        {
+          "account": "e0:e1:e2:e3",
+          "amount": "-1.00",
+          "runningTotal": "-1.00"
+        }
+      ]
+    }
+  ]
+}

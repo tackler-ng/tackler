@@ -199,7 +199,7 @@ No journal file format changes.
 
 New cli settings to hide empty (zero-sum) accounts with Balance and Balance Group Reports.
 
-* [ ] `--hide-empty=[<true|false>]`
+* [x] `--hide-empty=[<true|false>]`
 
 === CONF Changes
 
@@ -458,15 +458,20 @@ Normal, ok-case tests to validate functionality:
 *** [x] date
 *** [x] datetime
 *** [x] datetime with offset
-* [ ] `hide-empty`
-** [ ] empty with mixed commodity
-** [ ] CONF:
-*** [ ] balance
-*** [ ] balance-group
-** [ ] CLI: --hide-empty override
-*** [ ] --hide-empty
-*** [ ] --hide-empty=true
-*** [ ] --hide-empty=false
+* [x] `hide-empty`
+** special cases
+*** [x] empty with mixed commodity
+*** [x] empty with flat tree
+*** [x] top account
+*** [x] bottom account
+*** [x] everything
+** [x] CONF:
+*** [x] balance
+*** [x] balance-group
+** [x] CLI: --hide-empty override
+*** [x] --hide-empty
+*** [x] --hide-empty=true
+*** [x] --hide-empty=false
 
 ==== Errors
 
