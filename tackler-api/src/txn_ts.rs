@@ -9,7 +9,7 @@
 //! different representations of Txn timestamps.
 //!
 use crate::tackler;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use jiff::fmt::strtime;
 use jiff::tz::{Offset, TimeZone};
 
@@ -125,9 +125,9 @@ impl GroupBy {
 /// # Errors
 ///
 /// Returns `Err` the string is not in valid RFC 3339 format
-pub fn rfc3339_to_zoned(rfc3339_str: &str) -> Result<Zoned, tackler::Error> {
+pub fn rfc3339_to_zoned(rfc3339_str: &str) -> Result<ZonedDateTime, tackler::Error> {
     strtime::parse("%Y-%m-%dT%H:%M:%S%.f%:z", rfc3339_str)?
-        .to_zoned()
+        .to_zoned_datetime()
         .map_err(|e| {
             let msg = format!("Can't parse ts as rfc3339: '{rfc3339_str}', error: {e}");
             msg.into()
@@ -138,18 +138,18 @@ pub fn rfc3339_to_zoned(rfc3339_str: &str) -> Result<Zoned, tackler::Error> {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::Zoned;
+/// use jiff::ZonedDateTime;
 /// use tackler_api::txn_ts;
 ///
-/// let ts: Zoned = "2022-12-24T14:15:16+02:00[Europe/Helsinki]".parse()?;
+/// let ts: ZonedDateTime= "2022-12-24T14:15:16+02:00[Europe/Helsinki]".parse()?;
 /// assert_eq!(txn_ts::rfc_3339(&ts), "2022-12-24T14:15:16+02:00");
 ///
-/// let ns: Zoned = "2022-06-24T14:15:16.123456789+03:00[Europe/Helsinki]".parse()?;
+/// let ns: ZonedDateTime= "2022-06-24T14:15:16.123456789+03:00[Europe/Helsinki]".parse()?;
 /// assert_eq!(txn_ts::rfc_3339(&ns), "2022-06-24T14:15:16.123456789+03:00");
 ///  # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn rfc_3339(ts: &Zoned) -> String {
+pub fn rfc_3339(ts: &ZonedDateTime) -> String {
     strtime::format("%Y-%m-%dT%H:%M:%S%.f%:z", ts)
         .unwrap_or_else(|err| format!("IE: rfc_3339, frmt error: {err}"))
 }
@@ -161,18 +161,18 @@ pub fn rfc_3339(ts: &Zoned) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::Zoned;
+/// use jiff::ZonedDateTime;
 /// use tackler_api::txn_ts;
 ///
-/// let ts: Zoned = "2022-12-24T14:15:16+02:00[Europe/Helsinki]".parse()?;
+/// let ts: ZonedDateTime= "2022-12-24T14:15:16+02:00[Europe/Helsinki]".parse()?;
 /// assert_eq!(txn_ts::seconds_tz(&ts), "2022-12-24 14:15:16 +02:00");
 ///
-/// let ns: Zoned = "2022-06-24T14:15:16.123456789+03:00[Europe/Helsinki]".parse()?;
+/// let ns: ZonedDateTime= "2022-06-24T14:15:16.123456789+03:00[Europe/Helsinki]".parse()?;
 /// assert_eq!(txn_ts::seconds_tz(&ns), "2022-06-24 14:15:16 +03:00");
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn seconds_tz(ts: &Zoned) -> String {
+pub fn seconds_tz(ts: &ZonedDateTime) -> String {
     strtime::format("%Y-%m-%d %H:%M:%S %:z", ts)
         .unwrap_or_else(|err| format!("IE: seconds_tz, frmt error: {err}"))
 }
@@ -184,45 +184,45 @@ pub fn seconds_tz(ts: &Zoned) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::Zoned;
+/// use jiff::ZonedDateTime;
 /// use tackler_api::txn_ts;
 ///
-/// let ts: Zoned = "2022-12-24T14:15:16+02:00[Europe/Helsinki]".parse()?;
+/// let ts: ZonedDateTime= "2022-12-24T14:15:16+02:00[Europe/Helsinki]".parse()?;
 /// assert_eq!(txn_ts::full_tz(&ts), "2022-12-24 14:15:16 +02:00");
 ///
-/// let ns: Zoned = "2022-06-24T14:15:16.123456789+03:00[Europe/Helsinki]".parse()?;
+/// let ns: ZonedDateTime= "2022-06-24T14:15:16.123456789+03:00[Europe/Helsinki]".parse()?;
 /// assert_eq!(txn_ts::full_tz(&ns), "2022-06-24 14:15:16.123456789 +03:00");
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn full_tz(ts: &Zoned) -> String {
+pub fn full_tz(ts: &ZonedDateTime) -> String {
     strtime::format("%Y-%m-%d %H:%M:%S%.f %:z", ts)
         .unwrap_or_else(|err| format!("IE: full_tz, frmt error: {err}"))
 }
 
-fn fmt_seconds(ts: &Zoned) -> String {
+fn fmt_seconds(ts: &ZonedDateTime) -> String {
     strtime::format("%Y-%m-%d %H:%M:%S", ts)
         .unwrap_or_else(|err| format!("IE: fmt_seconds, frmt error: {err}"))
 }
 
-fn fmt_full(ts: &Zoned) -> String {
+fn fmt_full(ts: &ZonedDateTime) -> String {
     strtime::format("%Y-%m-%d %H:%M:%S%.f", ts)
         .unwrap_or_else(|err| format!("IE: fmt_full, frmt error: {err}"))
 }
 
-fn fmt_date(ts: &Zoned) -> String {
+fn fmt_date(ts: &ZonedDateTime) -> String {
     strtime::format("%Y-%m-%d", ts).unwrap_or_else(|err| format!("IE: fmt_date, frmt error: {err}"))
 }
 
-fn fmt_month(ts: &Zoned) -> String {
+fn fmt_month(ts: &ZonedDateTime) -> String {
     strtime::format("%Y-%m", ts).unwrap_or_else(|err| format!("IE: fmt_month, frmt error: {err}"))
 }
 
-fn fmt_year(ts: &Zoned) -> String {
+fn fmt_year(ts: &ZonedDateTime) -> String {
     strtime::format("%Y", ts).unwrap_or_else(|err| format!("IE: fmt_year, frmt error: {err}"))
 }
 
-fn fmt_week(ts: &Zoned) -> String {
+fn fmt_week(ts: &ZonedDateTime) -> String {
     let iso_date = ts.date().iso_week_date();
     let y = iso_date.year();
     let w = iso_date.week();
@@ -230,7 +230,7 @@ fn fmt_week(ts: &Zoned) -> String {
     format!("{y}-W{w:02}")
 }
 
-fn fmt_week_date(ts: &Zoned) -> String {
+fn fmt_week_date(ts: &ZonedDateTime) -> String {
     let iso_date = ts.date().iso_week_date();
     let y = iso_date.year();
     let w = iso_date.week();
@@ -257,7 +257,7 @@ fn fmt_week_date(ts: &Zoned) -> String {
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_utc_seconds(ts: &Zoned) -> String {
+pub fn as_utc_seconds(ts: &ZonedDateTime) -> String {
     fmt_seconds(&ts.with_time_zone(TZ_UTC.to_time_zone().clone()))
 }
 
@@ -269,18 +269,18 @@ pub fn as_utc_seconds(ts: &Zoned) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::Zoned;
+/// use jiff::ZonedDateTime;
 /// use tackler_api::txn_ts;
 ///
-/// let ts: Zoned = "2022-12-24T14:15:16+02:00[Europe/Helsinki]".parse()?;
+/// let ts: ZonedDateTime = "2022-12-24T14:15:16+02:00[Europe/Helsinki]".parse()?;
 /// assert_eq!(txn_ts::as_utc_full(&ts), "2022-12-24 12:15:16");
 ///
-/// let ns: Zoned  = "2022-06-24T14:15:16.123456789+03:00[Europe/Helsinki]".parse()?;
+/// let ns: ZonedDateTime  = "2022-06-24T14:15:16.123456789+03:00[Europe/Helsinki]".parse()?;
 /// assert_eq!(txn_ts::as_utc_full(&ns), "2022-06-24 11:15:16.123456789");
 ///  # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_utc_full(ts: &Zoned) -> String {
+pub fn as_utc_full(ts: &ZonedDateTime) -> String {
     fmt_full(&ts.with_time_zone(TZ_UTC.to_time_zone().clone()))
 }
 
@@ -292,15 +292,15 @@ pub fn as_utc_full(ts: &Zoned) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::Zoned;
+/// use jiff::ZonedDateTime;
 /// use tackler_api::txn_ts;
 ///
-/// let ts: Zoned = "2022-12-31T19:00:00-05:00[America/Montreal]".parse()?;
+/// let ts: ZonedDateTime = "2022-12-31T19:00:00-05:00[America/Montreal]".parse()?;
 /// assert_eq!(txn_ts::as_utc_date(&ts), "2023-01-01");
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_utc_date(ts: &Zoned) -> String {
+pub fn as_utc_date(ts: &ZonedDateTime) -> String {
     fmt_date(&ts.with_time_zone(TZ_UTC.to_time_zone().clone()))
 }
 
@@ -312,15 +312,15 @@ pub fn as_utc_date(ts: &Zoned) -> String {
 /// # Examples
 /// ```
 ///  # use std::error::Error;
-/// use jiff::Zoned;
+/// use jiff::ZonedDateTime;
 /// use tackler_api::txn_ts;
 ///
-/// let ts: Zoned = "2022-12-31T19:00:00-05:00[America/Toronto]".parse()?;
+/// let ts: ZonedDateTime = "2022-12-31T19:00:00-05:00[America/Toronto]".parse()?;
 /// assert_eq!(txn_ts::as_utc_month(&ts), "2023-01");
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_utc_month(ts: &Zoned) -> String {
+pub fn as_utc_month(ts: &ZonedDateTime) -> String {
     fmt_month(&ts.with_time_zone(TZ_UTC.to_time_zone().clone()))
 }
 
@@ -332,15 +332,15 @@ pub fn as_utc_month(ts: &Zoned) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::Zoned;
+/// use jiff::ZonedDateTime;
 /// use tackler_api::txn_ts;
 ///
-/// let ts: Zoned = "2022-12-31T19:00:00-05:00[America/Toronto]".parse()?;
+/// let ts: ZonedDateTime = "2022-12-31T19:00:00-05:00[America/Toronto]".parse()?;
 /// assert_eq!(txn_ts::as_utc_year(&ts), "2023");
 ///  # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_utc_year(ts: &Zoned) -> String {
+pub fn as_utc_year(ts: &ZonedDateTime) -> String {
     fmt_year(&ts.with_time_zone(TZ_UTC.to_time_zone().clone()))
 }
 
@@ -351,20 +351,20 @@ pub fn as_utc_year(ts: &Zoned) -> String {
 /// # Examples
 /// ```
 ///  # use std::error::Error;
-/// use jiff::Zoned;
+/// use jiff::ZonedDateTime;
 /// use tackler_api::txn_ts;
 ///
-/// let ts: Zoned = "2010-01-03T00:00:00+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2010-01-03T00:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_utc_iso_week(&ts), "2009-W53");
-/// let ts: Zoned = "2010-01-04T00:00:00+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2010-01-04T00:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_utc_iso_week(&ts), "2010-W01");
 ///
-/// let ny: Zoned = "2010-01-03T19:00:00-05:00[America/Toronto]".parse()?;
+/// let ny: ZonedDateTime = "2010-01-03T19:00:00-05:00[America/Toronto]".parse()?;
 /// assert_eq!(txn_ts::as_utc_iso_week(&ny), "2010-W01");
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_utc_iso_week(ts: &Zoned) -> String {
+pub fn as_utc_iso_week(ts: &ZonedDateTime) -> String {
     fmt_week(&ts.with_time_zone(TZ_UTC.to_time_zone().clone()))
 }
 
@@ -375,20 +375,20 @@ pub fn as_utc_iso_week(ts: &Zoned) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::Zoned;
+/// use jiff::ZonedDateTime;
 /// use tackler_api::txn_ts;
 ///
-/// let ts: Zoned = "2010-01-03T00:00:00+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2010-01-03T00:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_utc_iso_week_date(&ts), "2009-W53-7");
-/// let ts: Zoned = "2010-01-04T00:00:00+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2010-01-04T00:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_utc_iso_week_date(&ts), "2010-W01-1");
 ///
-/// let ny: Zoned = "2010-01-03T19:00:00-05:00[America/Toronto]".parse()?;
+/// let ny: ZonedDateTime = "2010-01-03T19:00:00-05:00[America/Toronto]".parse()?;
 /// assert_eq!(txn_ts::as_utc_iso_week_date(&ny), "2010-W01-1");
 ///# Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_utc_iso_week_date(ts: &Zoned) -> String {
+pub fn as_utc_iso_week_date(ts: &ZonedDateTime) -> String {
     fmt_week_date(&ts.with_time_zone(TZ_UTC.to_time_zone().clone()))
 }
 
@@ -400,22 +400,22 @@ pub fn as_utc_iso_week_date(ts: &Zoned) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::{tz, Zoned};
+/// use jiff::{tz, ZonedDateTime};
 /// use tackler_api::txn_ts;
 ///
 /// let new_york_tz = tz::TimeZone::get("America/New_York")?;
 /// let helsinki_tz = tz::TimeZone::get("Europe/Helsinki")?;
 ///
-/// let ts: Zoned = "2022-12-24T12:15:16+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2022-12-24T12:15:16+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_seconds(&ts, new_york_tz.clone()), "2022-12-24 07:15:16");
 /// assert_eq!(txn_ts::as_tz_seconds(&ts, helsinki_tz.clone()), "2022-12-24 14:15:16");
 ///
-/// let ns: Zoned = "2022-06-24T12:15:16.123456789+00:00[UTC]".parse()?;
+/// let ns: ZonedDateTime = "2022-06-24T12:15:16.123456789+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_seconds(&ns, helsinki_tz.clone()), "2022-06-24 15:15:16");
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_tz_seconds(ts: &Zoned, tz: TimeZone) -> String {
+pub fn as_tz_seconds(ts: &ZonedDateTime, tz: TimeZone) -> String {
     fmt_seconds(&ts.with_time_zone(tz))
 }
 
@@ -427,22 +427,22 @@ pub fn as_tz_seconds(ts: &Zoned, tz: TimeZone) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::{tz, Zoned};
+/// use jiff::{tz, ZonedDateTime};
 /// use tackler_api::txn_ts;
 ///
 /// let new_york_tz = tz::TimeZone::get("America/New_York")?;
 /// let helsinki_tz = tz::TimeZone::get("Europe/Helsinki")?;
 ///
-/// let ts: Zoned = "2022-12-24T12:15:16+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2022-12-24T12:15:16+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_full(&ts, new_york_tz.clone()), "2022-12-24 07:15:16");
 /// assert_eq!(txn_ts::as_tz_full(&ts, helsinki_tz.clone()), "2022-12-24 14:15:16");
 ///
-/// let ns: Zoned = "2022-06-24T12:15:16.123456789+00:00[UTC]".parse()?;
+/// let ns: ZonedDateTime = "2022-06-24T12:15:16.123456789+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_full(&ns, helsinki_tz.clone()), "2022-06-24 15:15:16.123456789");
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_tz_full(ts: &Zoned, tz: TimeZone) -> String {
+pub fn as_tz_full(ts: &ZonedDateTime, tz: TimeZone) -> String {
     fmt_full(&ts.with_time_zone(tz))
 }
 
@@ -454,22 +454,22 @@ pub fn as_tz_full(ts: &Zoned, tz: TimeZone) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::{tz, Zoned};
+/// use jiff::{tz, ZonedDateTime};
 /// use tackler_api::txn_ts;
 ///
 /// let new_york_tz = tz::TimeZone::get("America/New_York")?;
 /// let helsinki_tz = tz::TimeZone::get("Europe/Helsinki")?;
 ///
-/// let ts: Zoned = "2022-12-23T22:00:00+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2022-12-23T22:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_date(&ts, new_york_tz.clone()), "2022-12-23");
 /// assert_eq!(txn_ts::as_tz_date(&ts, helsinki_tz.clone()), "2022-12-24");
 ///
-/// let ns: Zoned = "2022-06-23T21:00:00+00:00[UTC]".parse()?;
+/// let ns: ZonedDateTime = "2022-06-23T21:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_date(&ns, helsinki_tz.clone()), "2022-06-24");
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_tz_date(ts: &Zoned, tz: TimeZone) -> String {
+pub fn as_tz_date(ts: &ZonedDateTime, tz: TimeZone) -> String {
     fmt_date(&ts.with_time_zone(tz))
 }
 
@@ -481,22 +481,22 @@ pub fn as_tz_date(ts: &Zoned, tz: TimeZone) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::{tz, Zoned};
+/// use jiff::{tz, ZonedDateTime};
 /// use tackler_api::txn_ts;
 ///
 /// let new_york_tz = tz::TimeZone::get("America/New_York")?;
 /// let helsinki_tz = tz::TimeZone::get("Europe/Helsinki")?;
 ///
-/// let ts: Zoned = "2022-12-31T22:00:00+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2022-12-31T22:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_month(&ts, new_york_tz.clone()), "2022-12");
 /// assert_eq!(txn_ts::as_tz_month(&ts, helsinki_tz.clone()), "2023-01");
 ///
-/// let ns: Zoned  = "2022-06-30T21:00:00+00:00[UTC]".parse()?;
+/// let ns: ZonedDateTime  = "2022-06-30T21:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_month(&ns, helsinki_tz.clone()), "2022-07");
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_tz_month(ts: &Zoned, tz: TimeZone) -> String {
+pub fn as_tz_month(ts: &ZonedDateTime, tz: TimeZone) -> String {
     fmt_month(&ts.with_time_zone(tz))
 }
 
@@ -508,20 +508,20 @@ pub fn as_tz_month(ts: &Zoned, tz: TimeZone) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::{tz, Zoned};
+/// use jiff::{tz, ZonedDateTime};
 /// use tackler_api::txn_ts;
 ///
 /// let new_york_tz = tz::TimeZone::get("America/New_York")?;
 /// let helsinki_tz = tz::TimeZone::get("Europe/Helsinki")?;
 ///
-/// let ts: Zoned = "2022-12-31T22:00:00+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2022-12-31T22:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_year(&ts, new_york_tz.clone()), "2022");
 /// assert_eq!(txn_ts::as_tz_year(&ts, helsinki_tz.clone()), "2023");
 ///
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_tz_year(ts: &Zoned, tz: TimeZone) -> String {
+pub fn as_tz_year(ts: &ZonedDateTime, tz: TimeZone) -> String {
     fmt_year(&ts.with_time_zone(tz))
 }
 
@@ -532,20 +532,20 @@ pub fn as_tz_year(ts: &Zoned, tz: TimeZone) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::{tz, Zoned};
+/// use jiff::{tz, ZonedDateTime};
 /// use tackler_api::txn_ts;
 ///
 /// let new_york_tz = tz::TimeZone::get("America/New_York")?;
 /// let helsinki_tz = tz::TimeZone::get("Europe/Helsinki")?;
 ///
-/// let ts: Zoned = "2010-01-04T00:00:00+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2010-01-04T00:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_iso_week(&ts, new_york_tz.clone()), "2009-W53");
 /// assert_eq!(txn_ts::as_tz_iso_week(&ts, helsinki_tz.clone()), "2010-W01");
 ///
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_tz_iso_week(ts: &Zoned, tz: TimeZone) -> String {
+pub fn as_tz_iso_week(ts: &ZonedDateTime, tz: TimeZone) -> String {
     fmt_week(&ts.with_time_zone(tz))
 }
 
@@ -556,20 +556,20 @@ pub fn as_tz_iso_week(ts: &Zoned, tz: TimeZone) -> String {
 /// # Examples
 /// ```
 /// # use std::error::Error;
-/// use jiff::{tz, Zoned};
+/// use jiff::{tz, ZonedDateTime};
 /// use tackler_api::txn_ts;
 ///
 /// let new_york_tz = tz::TimeZone::get("America/New_York")?;
 /// let helsinki_tz = tz::TimeZone::get("Europe/Helsinki")?;
 ///
-/// let ts: Zoned = "2010-01-04T00:00:00+00:00[UTC]".parse()?;
+/// let ts: ZonedDateTime = "2010-01-04T00:00:00+00:00[UTC]".parse()?;
 /// assert_eq!(txn_ts::as_tz_iso_week_date(&ts, new_york_tz.clone()), "2009-W53-7");
 /// assert_eq!(txn_ts::as_tz_iso_week_date(&ts, helsinki_tz.clone()), "2010-W01-1");
 ///
 /// # Ok::<(), Box<dyn Error>>(())
 /// ```
 #[must_use]
-pub fn as_tz_iso_week_date(ts: &Zoned, tz: TimeZone) -> String {
+pub fn as_tz_iso_week_date(ts: &ZonedDateTime, tz: TimeZone) -> String {
     fmt_week_date(&ts.with_time_zone(tz))
 }
 
@@ -614,10 +614,10 @@ mod tests {
         assert!(tss.is_err());
     }
 
-    fn txt2ts(txt_ts: &str) -> Zoned {
+    fn txt2ts(txt_ts: &str) -> ZonedDateTime {
         strtime::parse("%Y-%m-%dT%H:%M:%S%.f%:z", txt_ts)
             .unwrap(/*:test:*/)
-            .to_zoned()
+            .to_zoned_datetime()
             .unwrap(/*:test:*/)
     }
 

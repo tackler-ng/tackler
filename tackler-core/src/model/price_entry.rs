@@ -13,7 +13,7 @@ use super::Commodity;
 #[derive(Debug, Eq)]
 pub struct PriceEntry {
     /// Timestamp with Zone information
-    pub timestamp: jiff::Zoned,
+    pub timestamp: jiff::ZonedDateTime,
     /// The commodity for which price is being noted
     pub base_commodity: Arc<Commodity>,
     /// Price of base in _eq_ commodity

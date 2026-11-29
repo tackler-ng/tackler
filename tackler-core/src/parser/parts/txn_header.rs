@@ -20,7 +20,7 @@ use winnow::error::{StrContext, StrContextValue};
 #[allow(clippy::type_complexity)]
 pub(crate) fn parse_txn_header(is: &mut Stream<'_>) -> ModalResult<TxnHeader> {
     let (ts, code, desc, meta, comments): (
-        jiff::Zoned,
+        jiff::ZonedDateTime,
         Option<&str>,
         Option<&str>,
         Option<TxnMeta>,

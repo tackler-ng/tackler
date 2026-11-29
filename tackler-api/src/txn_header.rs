@@ -5,7 +5,7 @@
 
 //! Transaction header
 //!
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use jiff::tz::TimeZone;
 use serde::Serialize;
 use std::cmp::Ordering;
@@ -29,7 +29,7 @@ use crate::location::GeoPoint;
 #[derive(Serialize, Debug, Clone, Default)]
 pub struct TxnHeader {
     /// Txn timestamp with Zone information
-    pub timestamp: Zoned,
+    pub timestamp: ZonedDateTime,
     /// Txn Code field, if any
     #[serde(skip_serializing_if = "Option::is_none")]
     pub code: Option<String>,
@@ -144,7 +144,7 @@ impl TxnHeader {
     pub fn to_string_with_indent(
         &self,
         indent: &str,
-        ts_formatter: fn(&Zoned, TimeZone) -> String,
+        ts_formatter: fn(&ZonedDateTime, TimeZone) -> String,
         tz: TimeZone,
     ) -> String {
         format!(
@@ -204,12 +204,12 @@ mod tests {
             "2023-02-04T14:03:05.047974+02:00",
         )
         .unwrap()
-        .to_zoned()
+        .to_zoned_datetime()
         .unwrap();
 
         let ts_second = strtime::parse("%Y-%m-%dT%H:%M:%S%.f%:z", "2025-01-08T14:15:16-05:00")
             .unwrap()
-            .to_zoned()
+            .to_zoned_datetime()
             .unwrap();
 
         let ts_nano = strtime::parse(
@@ -217,7 +217,7 @@ mod tests {
             "2025-01-08T14:15:16.123456789-05:00",
         )
         .unwrap()
-        .to_zoned()
+        .to_zoned_datetime()
         .unwrap();
 
         let uuid_str = "ed6d4110-f3c0-4770-87fc-b99e46572244";

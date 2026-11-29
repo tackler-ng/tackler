@@ -40,8 +40,9 @@ how this could be done elegantly, thank you!
 
 Updated dependencies (major or minor version):
 
-* gix: 0.89.0
-* uuid: 1.28.0
+* jiff: 1.0.0
+* gix: 0.91.0
+* uuid: 1.29.0
 
 ===== Rust toolchain
 

@@ -138,7 +138,7 @@ fn p_zulu_or_offset(is: &mut Stream<'_>) -> ModalResult<jiff::tz::Offset> {
     Ok(res)
 }
 
-pub(crate) fn parse_timestamp(is: &mut Stream<'_>) -> ModalResult<jiff::Zoned> {
+pub(crate) fn parse_timestamp(is: &mut Stream<'_>) -> ModalResult<jiff::ZonedDateTime> {
     let ts_result = seq!(
         cut_err(p_date)
             .context(StrContext::Label("ISO 8601 timestamp"))
@@ -162,7 +162,7 @@ up to nanosecond precision (e.g. the optional .sss part with 9 decimals)
     if let Some((time, offset_opt)) = ts_result.1 {
         let dt = ts_result.0.to_datetime(time);
         if let Some(tz) = offset_opt {
-            match dt.to_zoned(tz.to_time_zone()) {
+            match dt.to_zoned_datetime(tz.to_time_zone()) {
                 Ok(ts) => Ok(ts),
                 Err(err) => Err(from_error(is, &err)),
             }

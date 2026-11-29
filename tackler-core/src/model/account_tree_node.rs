@@ -6,7 +6,7 @@
 use crate::config::Account;
 use crate::parser::{is_valid_identifier, is_valid_name};
 use crate::tackler;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use std::cmp::Ordering;
 use std::fmt::{Display, Formatter};
 use std::hash::{Hash, Hasher};
@@ -234,7 +234,7 @@ impl AccountTreeNode {
         }
     }
 
-    pub(crate) fn is_open(&self, ts: &Zoned) -> bool {
+    pub(crate) fn is_open(&self, ts: &ZonedDateTime) -> bool {
         self.account.is_open(ts)
     }
 }

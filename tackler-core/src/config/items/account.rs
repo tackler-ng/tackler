@@ -6,9 +6,9 @@ use crate::config::items::Timestamp;
 use crate::config::spec_items::AccountSpec;
 use crate::config::toml_datetime_to_zoned;
 use crate::tackler;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 
-pub(crate) type Spans = Vec<(Option<Zoned>, Option<Zoned>)>;
+pub(crate) type Spans = Vec<(Option<ZonedDateTime>, Option<ZonedDateTime>)>;
 
 #[derive(Debug, Clone, Eq, PartialEq, Default)]
 pub(crate) struct Account {
@@ -33,30 +33,32 @@ impl Account {
 
             let mut v = raw_spans
                 .iter()
-                .map(|i| -> Result<(Zoned, Zoned), tackler::Error> {
-                    let open = toml_datetime_to_zoned(&i.open, ts)?;
-                    let close = toml_datetime_to_zoned(&i.close, ts)?;
-                    Ok((open, close))
-                })
-                .collect::<Result<Vec<(Zoned, Zoned)>, tackler::Error>>()?;
+                .map(
+                    |i| -> Result<(ZonedDateTime, ZonedDateTime), tackler::Error> {
+                        let open = toml_datetime_to_zoned(&i.open, ts)?;
+                        let close = toml_datetime_to_zoned(&i.close, ts)?;
+                        Ok((open, close))
+                    },
+                )
+                .collect::<Result<Vec<(ZonedDateTime, ZonedDateTime)>, tackler::Error>>()?;
 
             v.sort_unstable_by(|a, b| a.0.cmp(&b.0));
 
-            let overlapping = v
-                .iter()
-                .fold((false, None), |c: (bool, Option<&Zoned>), i| {
-                    if c.0 {
-                        (true, c.1)
-                    } else if let Some(close) = c.1 {
-                        if close.gt(&i.0) {
-                            (true, Some(close))
+            let overlapping =
+                v.iter()
+                    .fold((false, None), |c: (bool, Option<&ZonedDateTime>), i| {
+                        if c.0 {
+                            (true, c.1)
+                        } else if let Some(close) = c.1 {
+                            if close.gt(&i.0) {
+                                (true, Some(close))
+                            } else {
+                                (false, Some(&i.1))
+                            }
                         } else {
                             (false, Some(&i.1))
                         }
-                    } else {
-                        (false, Some(&i.1))
-                    }
-                });
+                    });
 
             if overlapping.0 {
                 let msg = format!("Account '{}' has overlapping spans items", acc_spec.name);
@@ -117,7 +119,7 @@ impl Account {
         };
         Ok(a)
     }
-    pub(crate) fn is_open(&self, ts: &Zoned) -> bool {
+    pub(crate) fn is_open(&self, ts: &ZonedDateTime) -> bool {
         if let Some(spans) = &self.spans {
             spans
                 .iter()
@@ -261,7 +263,7 @@ mod tests {
             let acc = res.unwrap(/*:test:*/);
 
             for (span_number, span) in (1..).zip(&conf.1) {
-                let ts: Zoned = span.0.parse().unwrap(/*:test:*/);
+                let ts: ZonedDateTime = span.0.parse().unwrap(/*:test:*/);
                 assert_eq!(
                     acc.is_open(&ts),
                     span.1,

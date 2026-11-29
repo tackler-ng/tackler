@@ -31,7 +31,7 @@ impl IndentDisplay for TxnFilterTxnTSEnd {
         writeln!(
             f,
             "{indent}Txn TS: end   {}",
-            rfc_3339(&self.end.to_zoned(tz))
+            rfc_3339(&self.end.to_zoned_datetime(tz))
         )
     }
 }

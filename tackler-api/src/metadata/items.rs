@@ -9,7 +9,7 @@
 use crate::filters::{FilterDefZoned, FilterDefinition};
 use crate::metadata::Checksum;
 use crate::txn_ts;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use jiff::tz::TimeZone;
 use serde::Serialize;
 
@@ -250,7 +250,7 @@ impl Text for GitInputReference {
 pub struct PriceRecord {
     /// Time of price record
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub ts: Option<Zoned>,
+    pub ts: Option<ZonedDateTime>,
     /// Source (from) commodity
     pub source: String,
     /// Conversion rate (value in target commodity)

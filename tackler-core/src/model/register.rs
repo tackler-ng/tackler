@@ -7,7 +7,7 @@ use crate::kernel::RegisterSettings;
 use crate::kernel::price_lookup::PriceLookup;
 use crate::math::format::format_with_scale;
 use crate::model::{Commodity, Posting, Transaction};
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use jiff::tz::TimeZone;
 use rust_decimal::Decimal;
 use std::cmp::{Ordering, max};
@@ -68,7 +68,7 @@ pub(crate) struct RegisterEntry<'a> {
 impl RegisterEntry<'_> {
     pub(crate) fn fmt_with_cfg(
         &self,
-        ts_fmtr: fn(&Zoned, TimeZone) -> String,
+        ts_fmtr: fn(&ZonedDateTime, TimeZone) -> String,
         tz: TimeZone,
         reg_cfg: &RegisterSettings,
     ) -> String {

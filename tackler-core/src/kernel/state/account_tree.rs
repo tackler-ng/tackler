@@ -263,7 +263,7 @@ mod tests {
     use super::*;
     use crate::config::{Accounts, Timestamp};
     use indoc::indoc;
-    use jiff::Zoned;
+    use jiff::ZonedDateTime;
     use tackler_rs::IndocUtils;
 
     impl AccountTree {
@@ -507,7 +507,7 @@ accounts = [
 
             for (t_c, t) in (1..).zip(conf.1) {
                 let atn_a = acc_tree.get_account(t.0);
-                let ts: Zoned = t.1.parse().unwrap(/*:test:*/);
+                let ts: ZonedDateTime = t.1.parse().unwrap(/*:test:*/);
                 assert_eq!(
                     atn_a.is_open(&ts),
                     t.2,

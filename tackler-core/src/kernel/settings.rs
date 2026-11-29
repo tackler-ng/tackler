@@ -13,7 +13,7 @@ use crate::kernel::state::State;
 use crate::model::Commodity;
 use crate::model::price_entry::PriceDb;
 use crate::{config, parser, tackler};
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tackler_api::txn_ts::GroupBy;
@@ -435,7 +435,7 @@ impl Settings {
     ///
     /// # Errors
     /// Return `Err` timestamp is invalid
-    pub fn parse_timestamp(&mut self, ts: &str) -> Result<Zoned, tackler::Error> {
+    pub fn parse_timestamp(&mut self, ts: &str) -> Result<ZonedDateTime, tackler::Error> {
         Ok(winnow::Parser::parse(
             &mut crate::parser::parts::timestamp::parse_timestamp,
             winnow::Stateful {
@@ -448,8 +448,11 @@ impl Settings {
 
     /// # Errors
     /// Return `Err` if conversion to zone is not possible
-    pub fn get_offset_datetime(&self, dt: jiff::civil::DateTime) -> Result<Zoned, tackler::Error> {
-        match dt.to_zoned(self.kernel.timestamp.timezone.clone()) {
+    pub fn get_offset_datetime(
+        &self,
+        dt: jiff::civil::DateTime,
+    ) -> Result<ZonedDateTime, tackler::Error> {
+        match dt.to_zoned_datetime(self.kernel.timestamp.timezone.clone()) {
             Ok(ts) => Ok(ts),
             Err(err) => {
                 let msg = format!("time is invalid '{err:?}'");
@@ -459,9 +462,12 @@ impl Settings {
     }
     /// # Errors
     /// Return `Err` if conversion to timestamp is not possible
-    pub fn get_offset_date(&self, date: jiff::civil::Date) -> Result<Zoned, tackler::Error> {
+    pub fn get_offset_date(
+        &self,
+        date: jiff::civil::Date,
+    ) -> Result<ZonedDateTime, tackler::Error> {
         let ts = date.to_datetime(self.kernel.timestamp.default_time);
-        match ts.to_zoned(self.kernel.timestamp.timezone.clone()) {
+        match ts.to_zoned_datetime(self.kernel.timestamp.timezone.clone()) {
             Ok(ts) => Ok(ts),
             Err(err) => {
                 let msg = format!("time is invalid '{err:?}'");

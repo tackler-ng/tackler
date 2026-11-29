@@ -9,7 +9,7 @@ use crate::model::{
 };
 use itertools::Itertools;
 use jiff::tz::TimeZone;
-use jiff::{Timestamp, Zoned};
+use jiff::{Timestamp, ZonedDateTime};
 use rust_decimal::Decimal;
 use std::{
     collections::{BTreeSet, HashMap},
@@ -19,7 +19,7 @@ use tackler_api::metadata::items::{PriceRecord, PriceRecords};
 
 #[derive(Debug)]
 enum Cache<'p> {
-    Fixed(HashMap<Arc<Commodity>, (Zoned, Decimal)>),
+    Fixed(HashMap<Arc<Commodity>, (ZonedDateTime, Decimal)>),
     Timed(HashMap<Arc<Commodity>, Vec<&'p PriceEntry>>),
 }
 impl Cache<'_> {
@@ -158,7 +158,7 @@ pub enum PriceLookup {
     None,
     AtTheTimeOfTxn,
     LastPriceDbEntry,
-    GivenTime(Zoned),
+    GivenTime(ZonedDateTime),
 }
 
 impl PriceLookup {
@@ -174,7 +174,7 @@ impl PriceLookup {
         };
         let lookup_timestamp = match self {
             PriceLookup::AtTheTimeOfTxn => None,
-            PriceLookup::LastPriceDbEntry => Some(Timestamp::MAX.to_zoned(TimeZone::UTC)),
+            PriceLookup::LastPriceDbEntry => Some(Timestamp::MAX.to_zoned_datetime(TimeZone::UTC)),
             PriceLookup::GivenTime(t) => Some(t.clone()),
 
             PriceLookup::None => return PriceLookupCtx::default(),

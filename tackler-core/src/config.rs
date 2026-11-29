@@ -20,7 +20,7 @@ pub(crate) use items::Tags;
 pub(crate) use items::account::Account;
 pub(crate) use items::{Accounts, Spans};
 use jiff::tz::TimeZone;
-use jiff::{Zoned, tz};
+use jiff::{ZonedDateTime, tz};
 use toml::value::Offset;
 use toml::value::{Date, Datetime, Time};
 
@@ -48,7 +48,7 @@ fn toml_date_to_jiff(d: Date) -> Result<jiff::civil::Date, jiff::Error> {
 pub(crate) fn toml_datetime_to_zoned(
     dt: &Datetime,
     ts: &Timestamp,
-) -> Result<Zoned, tackler::Error> {
+) -> Result<ZonedDateTime, tackler::Error> {
     let Some(d) = dt.date else {
         let msg = format!(
             "\nTOML datetime must have date component. Partial time part of datetime is: {dt}"
@@ -68,7 +68,7 @@ pub(crate) fn toml_datetime_to_zoned(
                 TimeZone::fixed(tz::Offset::from_seconds(i32::from(minutes) * 60)?)
             }
         };
-        match jd.to_zoned(tz) {
+        match jd.to_zoned_datetime(tz) {
             Ok(tsz) => Ok(tsz),
             Err(err) => {
                 let msg = format!("time is invalid '{err:?}'");
@@ -83,7 +83,7 @@ pub(crate) fn toml_datetime_to_zoned(
             toml_date_to_jiff(d)?.to_datetime(ts.default_time)
         };
 
-        match jd.to_zoned(ts.timezone.clone()) {
+        match jd.to_zoned_datetime(ts.timezone.clone()) {
             Ok(tsz) => Ok(tsz),
             Err(err) => {
                 let msg = format!("time is invalid '{err:?}'");

@@ -14,7 +14,7 @@ use crate::model::{RegisterEntry, TxnSet};
 use crate::report::{FormatWriter, Report, report_timezone};
 use crate::tackler;
 use crate::tackler::Error;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use jiff::tz::TimeZone;
 use rust_decimal::Decimal;
 use std::io;
@@ -52,7 +52,7 @@ fn reg_entry_txt_writer<W: io::Write + ?Sized>(
     let ts_style = register_settings.timestamp_style;
     let report_tz = register_settings.report_tz.clone();
 
-    let fmt: fn(&Zoned, TimeZone) -> String = match ts_style {
+    let fmt: fn(&ZonedDateTime, TimeZone) -> String = match ts_style {
         TimestampStyle::Date => txn_ts::as_tz_date,
         TimestampStyle::Secodns => txn_ts::as_tz_seconds,
         TimestampStyle::Full => txn_ts::as_tz_full,
@@ -78,7 +78,7 @@ fn register_entry_to_api(
     let ts_style = register_settings.timestamp_style;
     let report_tz = register_settings.report_tz.clone();
 
-    let fmt: fn(&Zoned, TimeZone) -> String = match ts_style {
+    let fmt: fn(&ZonedDateTime, TimeZone) -> String = match ts_style {
         TimestampStyle::Date => txn_ts::as_tz_date,
         TimestampStyle::Secodns => txn_ts::as_tz_seconds,
         TimestampStyle::Full => txn_ts::as_tz_full,

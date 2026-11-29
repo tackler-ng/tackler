@@ -61,7 +61,7 @@ mod tests {
 
     use crate::model::TxnAccount;
     use crate::model::{AccountTreeNode, Commodity, Posting};
-    use jiff::Zoned;
+    use jiff::ZonedDateTime;
     use std::sync::Arc;
     use tackler_api::filters::{
         NullaryFALSE, NullaryTRUE, TxnFilter, logic::TxnFilterAND, logic::TxnFilterNOT,
@@ -221,7 +221,7 @@ mod tests {
     ]
     }
 
-    pub(crate) fn make_ts_txn(ts: Zoned) -> Transaction {
+    pub(crate) fn make_ts_txn(ts: ZonedDateTime) -> Transaction {
         Transaction {
             header: TxnHeader {
                 timestamp: ts,
@@ -248,7 +248,7 @@ mod tests {
     pub(crate) fn make_code_txn(code: Option<&str>) -> Transaction {
         Transaction {
             header: TxnHeader {
-                timestamp: Zoned::default(),
+                timestamp: ZonedDateTime::default(),
                 code: code.map(str::to_string),
                 description: None,
                 uuid: None,
@@ -264,7 +264,7 @@ mod tests {
     pub(crate) fn make_desc_txn(desc: Option<&str>) -> Transaction {
         Transaction {
             header: TxnHeader {
-                timestamp: Zoned::default(),
+                timestamp: ZonedDateTime::default(),
                 code: None,
                 description: desc.map(str::to_string),
                 uuid: None,
@@ -280,7 +280,7 @@ mod tests {
     pub(crate) fn make_uuid_txn(uuid: Option<&str>) -> Transaction {
         Transaction {
             header: TxnHeader {
-                timestamp: Zoned::default(),
+                timestamp: ZonedDateTime::default(),
                 code: None,
                 description: None,
                 uuid: uuid.map(|uuid_str| Uuid::parse_str(uuid_str).unwrap(/*:test:*/)),
@@ -296,7 +296,7 @@ mod tests {
     pub(crate) fn make_extid_txn(extid: Option<&str>) -> Transaction {
         Transaction {
             header: TxnHeader {
-                timestamp: Zoned::default(),
+                timestamp: ZonedDateTime::default(),
                 code: None,
                 description: None,
                 uuid: None,
@@ -312,7 +312,7 @@ mod tests {
     pub(crate) fn make_geo_txn(lat: Decimal, lon: Decimal, alt: Option<Decimal>) -> Transaction {
         Transaction {
             header: TxnHeader {
-                timestamp: Zoned::default(),
+                timestamp: ZonedDateTime::default(),
                 code: None,
                 description: None,
                 uuid: None,
@@ -328,7 +328,7 @@ mod tests {
     pub(crate) fn make_tags_txn(tags: Option<Vec<&str>>) -> Transaction {
         Transaction {
             header: TxnHeader {
-                timestamp: Zoned::default(),
+                timestamp: ZonedDateTime::default(),
                 code: None,
                 description: None,
                 uuid: None,
@@ -344,7 +344,7 @@ mod tests {
     pub(crate) fn make_comments_txn(cmts: Option<Vec<&str>>) -> Transaction {
         Transaction {
             header: TxnHeader {
-                timestamp: Zoned::default(),
+                timestamp: ZonedDateTime::default(),
                 code: None,
                 description: None,
                 uuid: None,
@@ -378,7 +378,7 @@ mod tests {
 
         Transaction::try_from(
             TxnHeader {
-                timestamp: Zoned::default(),
+                timestamp: ZonedDateTime::default(),
                 code: None,
                 description: None,
                 uuid: None,
