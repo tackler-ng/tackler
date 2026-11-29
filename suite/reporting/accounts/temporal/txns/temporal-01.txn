@@ -1,0 +1,23 @@
+2025-01-01
+   Expenses:Tax:Property:Cottage 1
+   Assets:Cash
+
+2025-12-01
+   Assets:Cash 100
+   Income:Salary:Initech
+
+2026-01-01
+   Assets:Cash 100
+   Income:Salary:Acme·Inc
+
+2026-01-01
+   Expenses:Tax:Property:House 1
+   Assets:Cash
+
+2026-12-31
+   Expenses:Candy  1
+   Assets:Cash
+
+2027-01-01T01:00:00
+   Expenses:New·Years·Eve:Fireworks 1
+   Assets:Cash

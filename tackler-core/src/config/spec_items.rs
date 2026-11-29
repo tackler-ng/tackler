@@ -1,49 +1,52 @@
 /*
- * Tackler-NG 2024-2025
+ * Tackler-NG 2024-2026
  * SPDX-License-Identifier: Apache-2.0
  */
+mod account_spec;
+
 use crate::config::AccountSelectors;
+pub(crate) use crate::config::spec_items::account_spec::AccountSpec;
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct ConfigRaw {
-    pub(super) kernel: KernelRaw,
-    pub(super) price: Option<PriceRaw>,
-    pub(super) transaction: TransactionRaw,
-    pub(super) report: ReportRaw,
-    pub(super) export: ExportRaw,
+pub(super) struct ConfigSpec {
+    pub(super) kernel: KernelSpec,
+    pub(super) price: Option<PriceSpec>,
+    pub(super) transaction: TransactionSpec,
+    pub(super) report: ReportSpec,
+    pub(super) export: ExportSpec,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct KernelRaw {
+pub(super) struct KernelSpec {
     pub(super) strict: bool,
-    pub(super) timestamp: TimestampRaw,
-    pub(super) audit: AuditRaw,
+    pub(super) timestamp: TimestampSpec,
+    pub(super) audit: AuditSpec,
     #[serde(rename = "ext-id")]
-    pub(super) extid: Option<ExtIdRaw>,
-    pub(super) input: InputRaw,
+    pub(super) extid: Option<ExtIdSpec>,
+    pub(super) input: InputSpec,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct TimestampRaw {
+pub(super) struct TimestampSpec {
     #[serde(rename = "default-time")]
     pub(super) default_time: toml::value::Time,
-    pub(super) timezone: TimezoneRaw,
+    pub(super) timezone: TimezoneSpec,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct TimezoneRaw {
+pub(super) struct TimezoneSpec {
     pub(super) name: Option<String>,
     pub(super) offset: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct AuditRaw {
+pub(super) struct AuditSpec {
     pub(super) hash: String,
     pub(super) mode: bool,
 }
@@ -51,21 +54,21 @@ pub(super) struct AuditRaw {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 #[serde(rename = "ext-id")]
-pub(super) struct ExtIdRaw {
+pub(super) struct ExtIdSpec {
     pub(super) unique: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct InputRaw {
+pub(super) struct InputSpec {
     pub(super) storage: String,
-    pub(super) fs: Option<FsRaw>,
-    pub(super) git: Option<GitRaw>,
+    pub(super) fs: Option<FsSpec>,
+    pub(super) git: Option<GitSpec>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct FsRaw {
+pub(super) struct FsSpec {
     // new key
     pub(super) path: Option<String>,
     pub(super) dir: String,
@@ -77,7 +80,7 @@ pub(super) struct FsRaw {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct GitRaw {
+pub(super) struct GitSpec {
     // old key
     pub(super) repository: Option<String>,
     // new key
@@ -93,7 +96,7 @@ pub(super) struct GitRaw {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct PriceRaw {
+pub(super) struct PriceSpec {
     #[serde(rename = "db-path")]
     pub(super) db_path: String,
     #[serde(rename = "lookup-type")]
@@ -102,40 +105,40 @@ pub(super) struct PriceRaw {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct TransactionRaw {
-    pub(super) accounts: AccountsPathRaw,
-    pub(super) commodities: CommoditiesPathRaw,
-    pub(super) tags: TagsPathRaw,
+pub(super) struct TransactionSpec {
+    pub(super) accounts: AccountsPathSpec,
+    pub(super) commodities: CommoditiesPathSpec,
+    pub(super) tags: TagsPathSpec,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct AccountsPathRaw {
+pub(super) struct AccountsPathSpec {
     pub(super) path: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct CommoditiesPathRaw {
+pub(super) struct CommoditiesPathSpec {
     pub(super) path: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct TagsPathRaw {
+pub(super) struct TagsPathSpec {
     pub(super) path: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct AccountsRaw {
+pub(crate) struct AccountsSpec {
     #[serde(rename = "accounts")]
-    pub(super) names: Vec<String>,
+    pub(super) items: Vec<AccountSpec>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct CommoditiesRaw {
+pub(super) struct CommoditiesSpec {
     #[serde(rename = "permit-empty-commodity")]
     pub(crate) permit_empty_commodity: Option<bool>,
 
@@ -145,50 +148,54 @@ pub(super) struct CommoditiesRaw {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct TagsRaw {
+pub(super) struct TagsSpec {
     #[serde(rename = "tags")]
     pub(crate) names: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct ReportRaw {
+pub(super) struct ReportSpec {
     #[serde(rename = "report-timezone")]
     pub(super) report_tz: String,
     pub(super) targets: Vec<String>,
     pub(super) formats: Option<Vec<String>>,
     pub(super) accounts: Option<Vec<String>>,
-    pub(super) scale: ScaleRaw,
+    pub(super) scale: ScaleSpec,
     pub(super) commodity: Option<String>,
-    pub(super) register: RegisterRaw,
+    pub(super) register: RegisterSpec,
     #[serde(rename = "balance-group")]
-    pub(super) balance_group: BalanceGroupRaw,
-    pub(super) balance: BalanceRaw,
+    pub(super) balance_group: BalanceGroupSpec,
+    pub(super) balance: BalanceSpec,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct ScaleRaw {
+pub(super) struct ScaleSpec {
     pub(super) min: u32,
     pub(super) max: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct BalanceRaw {
+pub(super) struct BalanceSpec {
     pub(super) title: String,
     #[serde(rename = "type")]
     pub(super) bal_type: Option<String>,
+    #[serde(rename = "hide-empty")]
+    pub(super) hide_empty: Option<bool>,
     #[serde(rename = "accounts")]
     pub(super) acc_sel: Option<AccountSelectors>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct BalanceGroupRaw {
+pub(super) struct BalanceGroupSpec {
     pub(super) title: String,
     #[serde(rename = "type")]
     pub(super) bal_type: Option<String>,
+    #[serde(rename = "hide-empty")]
+    pub(super) hide_empty: Option<bool>,
     #[serde(rename = "group-by")]
     pub(super) group_by: String,
     #[serde(rename = "accounts")]
@@ -197,7 +204,7 @@ pub(super) struct BalanceGroupRaw {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct RegisterRaw {
+pub(super) struct RegisterSpec {
     pub(super) title: String,
     #[serde(rename = "timestamp-style")]
     pub(super) timestamp_style: Option<String>,
@@ -207,15 +214,15 @@ pub(super) struct RegisterRaw {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct ExportRaw {
+pub(super) struct ExportSpec {
     pub(super) targets: Vec<String>,
 
-    pub(super) equity: EquityRaw,
+    pub(super) equity: EquitySpec,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct EquityRaw {
+pub(super) struct EquitySpec {
     #[serde(rename = "equity-account")]
     pub(super) equity_account: String,
     #[serde(rename = "accounts")]

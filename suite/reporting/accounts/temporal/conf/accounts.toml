@@ -1,0 +1,39 @@
+# vim: tabstop=4 shiftwidth=4 softtabstop=4 smarttab expandtab autoindent
+accounts = [
+    # plain account name: unchanged behavior, always open
+    "Assets:Cash",
+    {
+        # Account Specification: only name is specified, account is always open
+        name = "Expenses:Candy",
+    },
+    {
+        # Account Specification: account with single, fully defined open-close validity period
+        name = "Income:Salary:Initech",
+        open = 2025-01-01,  # this is optional, if missing, then open from the beginning of time
+        close = 2026-01-01, # this is optional, if missing, then open 'til the end of time
+    },
+    {
+        # Account Specification: account with single, open ended '[..' validity period
+        name = "Income:Salary:Acme·Inc",
+        open = 2026-01-01,
+    },
+    {
+        # Account Specification: sporadic open with time spans
+        name = "Expenses:Tax",
+        spans = [
+            # both open and close must be defined
+            { open = 2025-01-01, close = 2025-01-31 },
+            { open = 2026-01-01, close = 2026-01-31 },
+        ],
+    },
+    # These inherit the open and close settings from the parent account
+    "Expenses:Tax:Property:Cottage",
+    "Expenses:Tax:Property:House",
+    {
+        # Account Specification: account temporal with sub-date precision
+        name = "Expenses:New·Years·Eve:Fireworks",
+        open = 2027-01-01 00:00:00,  # with time, timezone offset is based on configured default
+        close = 2027-01-01 02:00:00+02:00, # with time and offset
+    },
+    "Equity:Balance",
+]

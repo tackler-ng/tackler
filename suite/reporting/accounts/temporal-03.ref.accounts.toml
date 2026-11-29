@@ -1,0 +1,29 @@
+accounts = [
+    "Assets:Cash",
+    "Equity:Balance",
+    "Expenses:Candy",
+    "Expenses:Food",
+    {
+        name = "Expenses:New·Years·Eve:Fireworks",
+        open = 2027-01-01 00:00:00,
+        close = 2027-01-01 02:00:00+02:00,
+    },
+    {
+        name = "Expenses:Tax",
+        spans = [
+            { open = 2025-01-01, close = 2025-01-31 },
+            { open = 2026-01-01, close = 2026-01-31 },
+        ],
+    },
+    "Expenses:Tax:Property:Cottage",
+    "Expenses:Tax:Property:House",
+    {
+        name = "Income:Salary:Acme·Inc",
+        open = 2026-01-01,
+    },
+    {
+        name = "Income:Salary:Initech",
+        open = 2025-01-01,
+        close = 2026-01-01,
+    },
+]

@@ -65,3 +65,41 @@ $TACKLER_SH \
     2>&1 | grep 'error: .* required arguments were not provided'
 
 echo "check: ok"
+
+#####################################################################
+#
+# temporal: Errors
+#
+# test: 81258c05-f3bc-4fab-b1a9-501dc8e99e1a
+# desc: "account closed"
+rm -f $OUTPUT_DIR/*
+test_name=temporal-err-01
+echo "test: $module/$test_name: $mode"
+
+$TACKLER_SH \
+    --config $SUITE_PATH/$module/accounts/temporal/conf/temporal.toml \
+    --input.file $SUITE_PATH/$module/accounts/temporal/txns/fireworks.txn \
+    --output.dir $OUTPUT_DIR \
+    --output.prefix ${test_name} \
+    2>&1 | grep "Account 'Expenses:New·Years·Eve:Fireworks' is not open."
+
+echo "check: ok"
+
+#####################################################################
+#
+# temporal: Errors
+#
+# test: 79924dde-b8ba-4cc7-915f-185fe03d3d1b
+# desc: "account closed by parent"
+rm -f $OUTPUT_DIR/*
+test_name=temporal-err-02
+echo "test: $module/$test_name: $mode"
+
+$TACKLER_SH \
+    --config $SUITE_PATH/$module/accounts/temporal/conf/temporal.toml \
+    --input.file $SUITE_PATH/$module/accounts/temporal/txns/taxes-cottage.txn \
+    --output.dir $OUTPUT_DIR \
+    --output.prefix ${test_name} \
+    2>&1 | grep "Account 'Expenses:Tax:Property:Cottage' is not open."
+
+echo "check: ok"

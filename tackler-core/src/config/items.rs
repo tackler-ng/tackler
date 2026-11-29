@@ -1,17 +1,19 @@
 /*
- * Tackler-NG 2024-2025
+ * Tackler-NG 2024-2026
  * SPDX-License-Identifier: Apache-2.0
  */
-use crate::config::raw_items::{
-    AccountsPathRaw, AccountsRaw, AuditRaw, BalanceGroupRaw, BalanceRaw, CommoditiesPathRaw,
-    CommoditiesRaw, ConfigRaw, EquityRaw, ExportRaw, ExtIdRaw, FsRaw, GitRaw, InputRaw, KernelRaw,
-    PriceRaw, RegisterRaw, ReportRaw, ScaleRaw, TagsPathRaw, TagsRaw, TimestampRaw, TimezoneRaw,
-    TransactionRaw,
+pub(crate) use crate::config::items::account::{Account, Spans};
+use crate::config::spec_items::{
+    AccountsPathSpec, AccountsSpec, AuditSpec, BalanceGroupSpec, BalanceSpec, CommoditiesPathSpec,
+    CommoditiesSpec, ConfigSpec, EquitySpec, ExportSpec, ExtIdSpec, FsSpec, GitSpec, InputSpec,
+    KernelSpec, PriceSpec, RegisterSpec, ReportSpec, ScaleSpec, TagsPathSpec, TagsSpec,
+    TimestampSpec, TimezoneSpec, TransactionSpec,
 };
-use crate::config::{to_export_targets, to_report_formats, to_report_targets};
+use crate::config::{to_export_targets, to_report_formats, to_report_targets, toml_time_to_jiff};
 use crate::kernel::hash::Hash;
 use crate::model::Commodity;
 use crate::tackler;
+use itertools::Itertools;
 use jiff::fmt::strtime::BrokenDownTime;
 use jiff::tz::TimeZone;
 use rust_decimal::Decimal;
@@ -24,6 +26,8 @@ use tackler_rs::get_abs_path;
 
 /// UI/CFG key value for none
 pub const NONE_VALUE: &str = "none";
+
+pub(crate) mod account;
 
 #[derive(Debug, Copy, Clone, Default, PartialEq)]
 pub enum StorageType {
@@ -248,15 +252,18 @@ impl Config {
     /// # Errors
     /// Returns `Err` in case there are syntactical or semantic errors with config
     pub fn try_from<P: AsRef<Path>>(cfg_path: P) -> Result<Config, tackler::Error> {
-        let cfg_raw: ConfigRaw = toml::from_str(fs::read_to_string(&cfg_path)?.as_str())?;
+        let cfg_raw: ConfigSpec = toml::from_str(fs::read_to_string(&cfg_path)?.as_str())?;
+
+        let kernel = Kernel::try_from(&cfg_raw.kernel)?;
+        let transaction = Transaction::from(&cfg_path, &cfg_raw.transaction, &kernel.timestamp)?;
 
         Ok(Config {
             path: cfg_path.as_ref().to_path_buf(),
-            kernel: Kernel::try_from(&cfg_raw.kernel)?,
+            kernel,
             price: cfg_raw.price.map_or(Ok(Price::default()), |raw_price| {
                 Price::try_from(&cfg_path, &raw_price)
             })?,
-            transaction: Transaction::from(&cfg_path, &cfg_raw.transaction)?,
+            transaction,
             report: Report::from(&cfg_raw.report)?,
             export: { Export::from(&cfg_raw.export, &cfg_raw.report)? },
         })
@@ -276,7 +283,7 @@ pub(crate) struct Kernel {
     pub input: Input,
 }
 impl Kernel {
-    fn try_from(k_raw: &KernelRaw) -> Result<Kernel, tackler::Error> {
+    fn try_from(k_raw: &KernelSpec) -> Result<Kernel, tackler::Error> {
         let k = Kernel {
             strict: k_raw.strict,
             timestamp: Timestamp::from(&k_raw.timestamp)?,
@@ -304,17 +311,11 @@ impl Default for Timestamp {
 }
 
 impl Timestamp {
-    #[allow(clippy::cast_possible_wrap)]
-    fn from(ts_raw: &TimestampRaw) -> Result<Timestamp, tackler::Error> {
+    fn from(ts_raw: &TimestampSpec) -> Result<Timestamp, tackler::Error> {
         let ts = Timestamp {
             default_time: {
                 let t = ts_raw.default_time;
-                jiff::civil::Time::new(
-                    t.hour as i8,
-                    t.minute as i8,
-                    t.second.map_or(0, |s| s as i8),
-                    t.nanosecond.map_or(0, |s| s as i32),
-                )?
+                toml_time_to_jiff(t)?
             },
             timezone: { Timezone::from(&ts_raw.timezone)? },
         };
@@ -323,7 +324,7 @@ impl Timestamp {
 }
 
 impl Timezone {
-    fn from(tz_raw: &TimezoneRaw) -> Result<jiff::tz::TimeZone, tackler::Error> {
+    fn from(tz_raw: &TimezoneSpec) -> Result<jiff::tz::TimeZone, tackler::Error> {
         let tz = match (&tz_raw.name, &tz_raw.offset) {
             (Some(_), Some(_)) => {
                 let msg = "timezone: 'name' and 'offset' are both defined".to_string();
@@ -350,7 +351,7 @@ pub(crate) struct Audit {
     pub(crate) mode: bool,
 }
 impl Audit {
-    fn from(a_raw: &AuditRaw) -> Result<Audit, tackler::Error> {
+    fn from(a_raw: &AuditSpec) -> Result<Audit, tackler::Error> {
         let a = Audit {
             hash: Hash::from(&a_raw.hash)?,
             mode: a_raw.mode,
@@ -365,7 +366,7 @@ pub(crate) struct ExtId {
 }
 
 impl ExtId {
-    fn from(a_raw: Option<&ExtIdRaw>) -> ExtId {
+    fn from(a_raw: Option<&ExtIdSpec>) -> ExtId {
         ExtId {
             unique: a_raw.is_some_and(|extid| extid.unique),
         }
@@ -379,7 +380,7 @@ pub struct Input {
     pub git: Option<Git>,
 }
 impl Input {
-    fn try_from(input_raw: &InputRaw) -> Result<Input, tackler::Error> {
+    fn try_from(input_raw: &InputSpec) -> Result<Input, tackler::Error> {
         // todo: checks
         let i = Input {
             storage: StorageType::try_from(input_raw.storage.as_str())?,
@@ -403,7 +404,7 @@ pub struct FS {
     pub ext: String,
 }
 impl FS {
-    fn try_from(fs_raw: &FsRaw) -> Result<FS, tackler::Error> {
+    fn try_from(fs_raw: &FsSpec) -> Result<FS, tackler::Error> {
         let extension = match &fs_raw.ext {
             Some(ext) => {
                 if fs_raw.suffix.is_some() {
@@ -442,7 +443,7 @@ pub struct Git {
     pub ext: String,
 }
 impl Git {
-    fn try_from(git_raw: &GitRaw) -> Result<Git, tackler::Error> {
+    fn try_from(git_raw: &GitSpec) -> Result<Git, tackler::Error> {
         let repo = match &git_raw.repo {
             Some(repo) => {
                 if git_raw.repository.is_some() {
@@ -498,7 +499,7 @@ pub(crate) struct Price {
 impl Price {
     fn try_from<P: AsRef<Path>>(
         base_path: P,
-        price_raw: &PriceRaw,
+        price_raw: &PriceSpec,
     ) -> Result<Price, tackler::Error> {
         let db_path_str = price_raw.db_path.as_str();
         let lookup_type = PriceLookupType::try_from(price_raw.lookup_type.as_str())?;
@@ -520,7 +521,7 @@ impl Price {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Default)]
 pub(crate) struct Transaction {
     pub(crate) accounts: Accounts,
     pub(crate) commodities: Commodities,
@@ -530,46 +531,70 @@ pub(crate) struct Transaction {
 impl Transaction {
     fn from<P: AsRef<Path>>(
         path: P,
-        txn_raw: &TransactionRaw,
+        txn_raw: &TransactionSpec,
+        ts: &Timestamp,
     ) -> Result<Transaction, tackler::Error> {
         Ok(Transaction {
-            accounts: Accounts::from(&path, &txn_raw.accounts)?,
+            accounts: Accounts::from(&path, &txn_raw.accounts, ts)?,
             commodities: Commodities::from(&path, &txn_raw.commodities)?,
             tags: Tags::from(&path, &txn_raw.tags)?,
         })
     }
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Default)]
 pub(crate) struct Accounts {
-    pub names: Vec<String>,
+    pub items: Vec<Account>,
 }
 impl Accounts {
+    pub(crate) fn from_str(s: &str, ts: &Timestamp) -> Result<Accounts, tackler::Error> {
+        let acc_raw: AccountsSpec = toml::from_str(s)?;
+        let accounts: Vec<Account> = acc_raw
+            .items
+            .into_iter()
+            .map(|name| -> Result<Account, tackler::Error> {
+                let a = Account::try_with(name, ts)?;
+                Ok(a)
+            })
+            .collect::<Result<Vec<Account>, tackler::Error>>()?;
+
+        let dups = accounts
+            .iter()
+            .duplicates_by(|a| &a.spec.name)
+            .collect::<Vec<_>>();
+        if !dups.is_empty() {
+            let msg = format!(
+                "\nFollowing accounts have duplicate definitions: \n   {}",
+                dups.iter().map(|i| i.spec.name.clone()).join(", ")
+            );
+            return Err(msg.into());
+        }
+
+        Ok(Accounts { items: accounts })
+    }
+
     fn from<P: AsRef<Path>>(
         path: P,
-        accs_path_raw: &AccountsPathRaw,
+        accs_path_raw: &AccountsPathSpec,
+        ts: &Timestamp,
     ) -> Result<Accounts, tackler::Error> {
         let accs_path_str = accs_path_raw.path.as_str();
         if accs_path_str == NONE_VALUE {
             Ok(Accounts::default())
         } else {
             let accs_path = get_abs_path(&path, accs_path_str)?;
-            let acc_raw: AccountsRaw = match fs::read_to_string(&accs_path) {
-                Ok(s) => toml::from_str(s.as_str())?,
+            match fs::read_to_string(&accs_path) {
+                Ok(s) => Self::from_str(s.as_str(), ts),
                 Err(err) => {
                     let msg = format!(
                         "Accounts configuration error while reading file '{accs_path_str}': {err}"
                     );
-                    return Err(msg.into());
+                    Err(msg.into())
                 }
-            };
-            Ok(Accounts {
-                names: acc_raw.names,
-            })
+            }
         }
     }
 }
-
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Commodities {
     pub(crate) permit_empty_commodity: Option<bool>,
@@ -579,7 +604,7 @@ pub(crate) struct Commodities {
 impl Commodities {
     fn from<P: AsRef<Path>>(
         path: P,
-        comm_path_raw: &CommoditiesPathRaw,
+        comm_path_raw: &CommoditiesPathSpec,
     ) -> Result<Commodities, tackler::Error> {
         let comm_path_str = comm_path_raw.path.as_str();
         if comm_path_str == NONE_VALUE {
@@ -589,7 +614,7 @@ impl Commodities {
             })
         } else {
             let comm_path = get_abs_path(&path, comm_path_str)?;
-            let comm_raw: CommoditiesRaw = match fs::read_to_string(&comm_path) {
+            let comm_raw: CommoditiesSpec = match fs::read_to_string(&comm_path) {
                 Ok(s) => toml::from_str(s.as_str())?,
                 Err(err) => {
                     let msg = format!(
@@ -612,13 +637,13 @@ pub(crate) struct Tags {
 }
 
 impl Tags {
-    fn from<P: AsRef<Path>>(path: P, tags_path_raw: &TagsPathRaw) -> Result<Tags, tackler::Error> {
+    fn from<P: AsRef<Path>>(path: P, tags_path_raw: &TagsPathSpec) -> Result<Tags, tackler::Error> {
         let tags_path_str = tags_path_raw.path.as_str();
         if tags_path_str == NONE_VALUE {
             Ok(Tags::default())
         } else {
             let tags_path = get_abs_path(&path, tags_path_str)?;
-            let tags_raw: TagsRaw = match fs::read_to_string(&tags_path) {
+            let tags_raw: TagsSpec = match fs::read_to_string(&tags_path) {
                 Ok(s) => toml::from_str(s.as_str())?,
                 Err(err) => {
                     let msg = format!(
@@ -662,7 +687,7 @@ impl Default for Report {
 }
 
 impl Report {
-    fn from(report_raw: &ReportRaw) -> Result<Report, tackler::Error> {
+    fn from(report_raw: &ReportSpec) -> Result<Report, tackler::Error> {
         let targets = to_report_targets(&report_raw.targets)?;
         let formats = to_report_formats(report_raw.formats.as_deref())?;
 
@@ -707,7 +732,7 @@ impl Scale {
         }
         Ok(())
     }
-    fn from(scale_raw: &ScaleRaw) -> Result<Scale, tackler::Error> {
+    fn from(scale_raw: &ScaleSpec) -> Result<Scale, tackler::Error> {
         Self::check_range(scale_raw.min, scale_raw.max)?;
         Ok(Scale {
             min: scale_raw.min,
@@ -727,7 +752,7 @@ impl Default for Scale {
 
 fn get_account_selector(
     acc_sel: Option<&AccountSelectors>,
-    report: &ReportRaw,
+    report: &ReportSpec,
 ) -> AccountSelectors {
     match acc_sel {
         Some(av) => av.clone(),
@@ -746,7 +771,7 @@ pub(crate) struct Register {
 }
 
 impl Register {
-    fn from(reg_raw: &RegisterRaw, report: &ReportRaw) -> Result<Register, tackler::Error> {
+    fn from(reg_raw: &RegisterSpec, report: &ReportSpec) -> Result<Register, tackler::Error> {
         Ok(Register {
             title: reg_raw.title.clone(),
             timestamp_style: match &reg_raw.timestamp_style {
@@ -762,14 +787,15 @@ impl Register {
 pub(crate) struct BalanceGroup {
     pub title: String,
     pub bal_type: BalanceType,
+    pub hide_empty: bool,
     pub group_by: GroupBy,
     pub acc_sel: AccountSelectors,
 }
 
 impl BalanceGroup {
     fn from(
-        balgrp_raw: &BalanceGroupRaw,
-        report: &ReportRaw,
+        balgrp_raw: &BalanceGroupSpec,
+        report: &ReportSpec,
     ) -> Result<BalanceGroup, tackler::Error> {
         Ok(BalanceGroup {
             title: balgrp_raw.title.clone(),
@@ -777,6 +803,7 @@ impl BalanceGroup {
                 Some(t) => BalanceType::try_from(t.as_str())?,
                 None => BalanceType::default(),
             },
+            hide_empty: balgrp_raw.hide_empty.unwrap_or(false),
             group_by: GroupBy::from(balgrp_raw.group_by.as_str())?,
             acc_sel: get_account_selector(balgrp_raw.acc_sel.as_ref(), report),
         })
@@ -787,17 +814,19 @@ impl BalanceGroup {
 pub(crate) struct Balance {
     pub title: String,
     pub bal_type: BalanceType,
+    pub hide_empty: bool,
     pub acc_sel: AccountSelectors,
 }
 
 impl Balance {
-    fn from(bal_raw: &BalanceRaw, report: &ReportRaw) -> Result<Balance, tackler::Error> {
+    fn from(bal_raw: &BalanceSpec, report: &ReportSpec) -> Result<Balance, tackler::Error> {
         Ok(Balance {
             title: bal_raw.title.clone(),
             bal_type: match &bal_raw.bal_type {
                 Some(t) => BalanceType::try_from(t.as_str())?,
                 None => BalanceType::default(),
             },
+            hide_empty: bal_raw.hide_empty.unwrap_or(false),
             acc_sel: get_account_selector(bal_raw.acc_sel.as_ref(), report),
         })
     }
@@ -809,7 +838,7 @@ pub(crate) struct Export {
     pub equity: Equity,
 }
 impl Export {
-    fn from(export_raw: &ExportRaw, report: &ReportRaw) -> Result<Export, tackler::Error> {
+    fn from(export_raw: &ExportSpec, report: &ReportSpec) -> Result<Export, tackler::Error> {
         let trgs = to_export_targets(&export_raw.targets)?;
         Ok(Export {
             targets: trgs,
@@ -825,7 +854,7 @@ pub(crate) struct Equity {
 }
 
 impl Equity {
-    fn from(eq_raw: &EquityRaw, report: &ReportRaw) -> Equity {
+    fn from(eq_raw: &EquitySpec, report: &ReportSpec) -> Equity {
         Equity {
             equity_account: eq_raw.equity_account.clone(),
             acc_sel: get_account_selector(eq_raw.acc_sel.as_ref(), report),
@@ -836,7 +865,7 @@ impl Equity {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::raw_items::ScaleRaw;
+    use crate::config::spec_items::ScaleSpec;
 
     #[test]
     // test: 195971d7-f16f-4c1c-a761-6764b28fd4db
@@ -847,7 +876,7 @@ mod tests {
     #[test]
     // test: 2cc212bb-f167-4d42-a0e8-8124b3704e1c
     fn scale_big_min() {
-        let sr = ScaleRaw { min: 29, max: 30 };
+        let sr = ScaleSpec { min: 29, max: 30 };
         let scale = Scale::from(&sr);
         assert!(scale.is_err());
     }
@@ -855,7 +884,7 @@ mod tests {
     #[test]
     // test: 698ef5a8-2d4c-4d5a-87b1-9df12051e2d7
     fn scale_big_max() {
-        let sr = ScaleRaw { min: 1, max: 29 };
+        let sr = ScaleSpec { min: 1, max: 29 };
         let scale = Scale::from(&sr);
         assert!(scale.is_err());
     }
@@ -863,7 +892,7 @@ mod tests {
     #[test]
     // test: 999044e8-b3e6-447e-a15d-22e23cfdee1b
     fn scale_max_min() {
-        let sr = ScaleRaw { min: 2, max: 1 };
+        let sr = ScaleSpec { min: 2, max: 1 };
         let scale = Scale::from(&sr);
         assert!(scale.is_err());
     }
@@ -871,7 +900,7 @@ mod tests {
     #[test]
     // test: 1076287b-22f2-4601-8e7e-f2899b71533d
     fn scale_zeros() {
-        let sr = ScaleRaw { min: 0, max: 0 };
+        let sr = ScaleSpec { min: 0, max: 0 };
         let scale = Scale::from(&sr);
         assert!(scale.is_ok());
     }
@@ -879,7 +908,7 @@ mod tests {
     #[test]
     // test: 02663b5d-1471-471a-befc-5f093e6993ee
     fn scale_valid_values() {
-        let sr = ScaleRaw { min: 2, max: 4 };
+        let sr = ScaleSpec { min: 2, max: 4 };
         let scale = Scale::from(&sr);
         assert!(scale.is_ok());
     }

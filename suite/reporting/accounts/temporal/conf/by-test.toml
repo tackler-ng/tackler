@@ -1,0 +1,37 @@
+#
+# Reporting / Accounts: Temporal
+#
+[kernel]
+strict = true
+audit = { mode = false, hash = "SHA-256" }
+ext-id = { unique = false }
+timestamp = { default-time = 00:00:00, timezone = { name = "Europe/Helsinki" } }
+
+[kernel.input]
+storage = "fs"
+fs  = { path = "..",      dir = "txns", ext = "txn" }
+git = { repo = "../.git", dir = "txns", ext = "txn", ref = "main" }
+
+
+[transaction]
+accounts    = { path = "temporal-03.accounts.toml" }
+commodities = { path = "none" }
+tags        = { path = "none" }
+
+[report]
+report-timezone = "Europe/Helsinki"
+scale = { min = 2, max = 2 }
+
+formats = [ "txt" ]
+
+accounts = [ "Assets(:.*)?", "Expenses(:.*)?" ]
+targets = [ "register" ]
+
+
+balance       = { title = "Balance Report", type = "flat" }
+balance-group = { title = "Balance Group Report", type = "flat", group-by = "month" }
+register      = { title = "Register Report", timestamp-style = "seconds" }
+
+[export]
+targets = [ ]
+equity = { accounts = [ "Assets(:.*)?", ], equity-account = "Equity:Balance" }

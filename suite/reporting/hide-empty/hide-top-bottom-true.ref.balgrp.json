@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "items": [
+      {
+        "TimeZoneInfo": {
+          "zoneId": "UTC"
+        }
+      }
+    ]
+  },
+  "title": "BALANCE GROUP (TEST)",
+  "groups": [
+    {
+      "title": "2026",
+      "balances": [
+        {
+          "accountSum": "1.00",
+          "accountTreeSum": "0.00",
+          "account": "a0:a1:a2:a3"
+        },
+        {
+          "accountSum": "0.00",
+          "accountTreeSum": "-1.00",
+          "account": "a0:a1:a2:a3:a4"
+        },
+        {
+          "accountSum": "-1.00",
+          "accountTreeSum": "-1.00",
+          "account": "a0:a1:a2:a3:a4:a5"
+        },
+        {
+          "accountSum": "-1.00",
+          "accountTreeSum": "0.00",
+          "account": "e0:e1:e2:e3"
+        },
+        {
+          "accountSum": "0.00",
+          "accountTreeSum": "1.00",
+          "account": "e0:e1:e2:e3:e4"
+        },
+        {
+          "accountSum": "1.00",
+          "accountTreeSum": "1.00",
+          "account": "e0:e1:e2:e3:e4:e5"
+        }
+      ],
+      "deltas": [
+        {
+          "delta": "0.00"
+        }
+      ]
+    }
+  ]
+}

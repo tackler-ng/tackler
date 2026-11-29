@@ -53,7 +53,7 @@ reference vectors as the original tackler-mk1.
 
 [NOTE]
 ====
-*Tackler is tested with 520
+*Tackler is tested with 546
 link:https://github.com/tackler-ng/tackler-t3db[tracked test vectors]*
 ====
 
@@ -243,8 +243,10 @@ link:https://github.com/zamazan4ik[zamazan4ik],
 link:https://github.com/epage/[epage],
 link:https://github.com/BurntSushi[BurntSushi],
 link:https://github.com/RagibHasin[RagibHasin],
-link:https://github.com/VrugteVlieg[VrugteVlieg] and
-link:https://github.com/simonmichael[Simon Michael]
+link:https://github.com/VrugteVlieg[VrugteVlieg],
+link:https://github.com/simonmichael[Simon Michael],
+link:https://github.com/madisvain[Madis Väin] and
+link:https://github.com/kaylee-kiako[Kaylee Roland]
 
 Thank you!
 

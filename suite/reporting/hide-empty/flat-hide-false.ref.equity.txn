@@ -1,0 +1,13 @@
+2026-12-03T00:00:00+00:00 'Equity txn
+   ; WARNING:
+   ; WARNING: The sum of equity transaction is zero without equity account.
+   ; WARNING: Therefore there is no equity posting row, and this is probably not right.
+   ; WARNING: Is the account selector correct for this Equity export?
+   ; WARNING:
+   a0:a1  -1
+   a0:a1:a2:a3:a4:a5:a6  1
+   a0:a1:a2:a3:a4:a5:a6:a7:a8  -1
+   e0:e1:e2  1
+   e0:e1:e2:e3  -1
+   e0:e1:e2:e3:e4:e5  1
+
