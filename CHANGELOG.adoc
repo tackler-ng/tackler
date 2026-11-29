@@ -10,19 +10,31 @@
 
 New features:
 
-* ...
-  ** ...
+* Temporal support for Chart of Accounts (xref:docs/tep/tep-1017.adoc[TEP-1017])
+  ** Accounts with `open`, `close` and `timespan` specifications
+  ** Advanced configuration is backward compatible with original Chart of Accounts format
+
+* Functionality to hide empty accounts from Balance and Balance Group reports
+  ** CLI `--hide-empty[=<true>|<false>]` switch
+  ** Configuration option for Balance and Balance Group reports
 
 Changed functionality:
 
-* ...
-  ** ...
+* (Internal) Refactored internal account handling
+* (Internal) Refactored settings and internal state (accounts) into separated data types
 
 
 ==== Fixes
 
 Fixes in this release ...
 
+==== Contributions
+
+Thanks to link:https://github.com/madisvain[Madis Väin] for requesting the `close` functionality,
+and providing initial specification for advanced Chart of Account Specification.
+And also thanks to link:https://github.com/kaylee-kiako[Kaylee Roland] for helping with actual
+Account Specification format. She showed in link:https://github.com/tackler-ng/tackler/issues/158[GH 158]
+how this could be done elegantly, thank you!
 
 ==== Development
 
