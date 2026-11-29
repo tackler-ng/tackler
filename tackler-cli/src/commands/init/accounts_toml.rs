@@ -1,5 +1,5 @@
 /*
- * Tackler-NG 2025
+ * Tackler-NG 2025-2026
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -16,6 +16,26 @@ accounts = [
     "Expenses:Sweets:Candy",
     "Expenses:Sweets:Ice·Cream",
     "Liabilities:Visa:4012_8888_8888_1881",
+    {
+        # Temporal Account: account with single, fully defined open-close validity period
+        name = "Income:Salary:Initech",
+        open = 2025-01-01,  # this is optional, if missing, then open from the beginning of time
+        close = 2026-01-01, # this is optional, if missing, then open 'til the end of time
+    },
+    {
+        # Temporal Account: account with single, open ended validity period
+        name = "Income:Salary:Acme·Inc",
+        open = 2026-01-01,
+    },
+    {
+        # Temporal Account: sporadic open spans
+        name = "Expenses:Tax",
+        spans = [
+            # A span must have both 'open' and 'close' defined
+            { open = 2025-01-01, close = 2025-01-31 },
+            { open = 2026-01-01, close = 2026-01-31 },
+        ],
+    },
     "Welcome:Message",
     "Messages",
     "Equity:Balance",

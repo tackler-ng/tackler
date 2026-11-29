@@ -1,5 +1,5 @@
 /*
- * Tackler-NG 2025
+ * Tackler-NG 2025-2026
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -32,6 +32,15 @@ pub(crate) fn get_txt(name: &str) -> String {
     ;      --config {name}/conf/tackler.toml \
     ;      --reports balance \
     ;      --price.lookup-type last-price
+    ;
+    ; Happy accounting!
+    Welcome:Message 1
+    Messages
+
+2026-12-01 'Temporal Accounts with open - close specifications
+    ; See '{name}/conf/accounts.toml' for examples and
+    ; https://tackler.fi/docs/tackler/latest/reference/accounts-toml/
+    ; for full documentation.
     ;
     ; Happy accounting!
     Welcome:Message 1

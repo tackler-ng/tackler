@@ -176,6 +176,9 @@ Changes to accounts export
 ** [ ] update ../../../t3db/README.adoc[]
 ** [ ] update xref:../../suite/check-tests.sh[]
 ** [ ] Add new T3DB file link:https://github.com/tackler-ng/tackler-t3db/[tests-XXXX.yml: TEP-XXXX T3DB]
+* [ ] Tackler new command
+** [ ] Welcome message
+** [ ] tackler.toml / accounts.toml / commodities.toml / tags.toml
 * [ ] User docs
 ** [ ] User Manual
 *** [ ] cli-arguments

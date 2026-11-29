@@ -348,6 +348,9 @@ ADR: https://github.com/tackler-ng/tackler/issues/160[GH #160]
 * [ ] xref:../../README.adoc[]: new noteworthy feature
 * [ ] link:../../CHANGELOG[]: add new item
 * [ ] T3DB file (TBD during implementation)
+* [x] Tackler new command
+** [x] Welcome message
+** [x] tackler.toml / accounts.toml / commodities.toml / tags.toml
 * [ ] User docs
 ** [ ] User Manual
 *** [ ] cli-arguments
