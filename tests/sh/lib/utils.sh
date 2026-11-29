@@ -22,7 +22,7 @@ cmp_result () {
     if [ "$UPDATE_REF" == "true" ]; then
         cp -f $out $ref
     else
-        cmp $ref $out || {
+        cmp $out $ref || {
             diff -u $ref $out
             echo
             echo "ref: $ref"
@@ -52,7 +52,7 @@ cmp_result_ref () {
     if [ "$UPDATE_REF" == "true" ]; then
         cp -f $out $ref
     else
-        cmp $ref $out || {
+        cmp $out $ref || {
             diff -u $ref $out
             echo
             echo "ref: $ref"

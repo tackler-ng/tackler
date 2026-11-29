@@ -64,19 +64,23 @@ after this change.
 
 .mixed-array example of accounts.toml
 ----
-
 accounts = [
     # plain account name: unchanged behavior, always open
-    "Income:Salary",
+    "Assets:Cash",
     {
-        # Account Specification: account with single, fully defined '[)' validity period
-        name = "Income:Salary:Acme·Inc",
+        # Account Specification: only name is specified, account is always open
+        name = "Expenses:Candy",
+    },
+    {
+        # Account Specification: account with single, fully defined open-close validity period
+        name = "Income:Salary:Initech",
         open = 2025-01-01,  # this is optional, if missing, then open from the beginning of time
         close = 2026-01-01, # this is optional, if missing, then open 'til the end of time
     },
     {
-        # Account Specification: only name is specified, account is always open
-        name = "Expenses:Food",
+        # Account Specification: account with single, open ended '[..' validity period
+        name = "Income:Salary:Acme·Inc",
+        open = 2026-01-01,
     },
     {
         # Account Specification: sporadic open with time spans
@@ -84,14 +88,17 @@ accounts = [
         spans = [
             # both open and close must be defined
             { open = 2025-01-01, close = 2025-01-31 },
-            { open = 2026-01-31, close = 2026-01-31 },
+            { open = 2026-01-01, close = 2026-01-31 },
         ],
     },
+    # These inherit the open and close settings from the parent account
+    "Expenses:Tax:Property:Cottage",
+    "Expenses:Tax:Property:House",
     {
-        # Account Specification: account with sub-date precision
+        # Account Specification: account temporal with sub-date precision
         name = "Expenses:New·Years·Eve:Fireworks",
-        open = 2025-01-01 00:00:00,  # with time, timezone offset is based on configured default
-        close = 2026-01-01 02:00:00+02:00, # with time and offset
+        open = 2027-01-01 00:00:00,  # with time, timezone offset is based on configured default
+        close = 2027-01-01 02:00:00+02:00, # with time and offset
     },
 ]
 ----
@@ -335,12 +342,6 @@ No changes
 
 ADR: https://github.com/tackler-ng/tackler/issues/160[GH #160]
 
-* [ ] Round-trip: emit a flat string for accounts with no metadata, an
-  `AccountSpec` block (or N blocks for periodic accounts) for everything
-  else. No new flag — output shape is determined by the input data.
-
-
-
 === Documentation
 
 * [ ] xref:./readme.adoc[]: Update TEP index
@@ -447,8 +448,10 @@ Normal, ok-case tests to validate functionality:
   either window accepted, posting in the gap rejected (strict)
 * [x] if `open` / `close` timeformat parsing is done with TOML + custom logic, then this must be tested
 * [x] Additional Ok tests based on account trees https://github.com/tackler-ng/tackler/issues/161[ADR (GH 161)]
-* [ ] Accounts export round trip
-** [ ] flat and AccountSpec
+* [x] Accounts export round trip
+** [x] Round-trip: emit a flat string for accounts with no metadata and for new accounts,
+       and an `AccountSpec` block for everything else based on existing accounts.toml.
+** [x] flat and AccountSpec
 ** [x] AccountSpec: open = None or close = None
 ** [x] AccountSpec: spans
 ** [x] AccountSpec: open|close
@@ -456,6 +459,7 @@ Normal, ok-case tests to validate functionality:
 *** [x] datetime
 *** [x] datetime with offset
 * [ ] `hide-empty`
+** [ ] empty with mixed commodity
 ** [ ] CONF:
 *** [ ] balance
 *** [ ] balance-group
