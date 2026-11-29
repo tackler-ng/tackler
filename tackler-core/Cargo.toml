@@ -34,13 +34,13 @@ serde_json = { workspace = true }
 uuid = { workspace = true }
 itertools = { workspace = true }
 regex = { workspace = true }
-sha2 = "0.11.0"
+sha2 = "0.11.2"
 sha3 = "0.12.0"
 digest = "0.11.2"
 
-gix = { version = "0.90.0", default-features = false, features = [ "sha1", "max-performance", "revision", "zlib-sirocco" ]} #"auto-chain-error"] }
-toml = "1.1.7"
-winnow = "1.0.4"
+gix = { version = "0.91.0", default-features = false, features = [ "sha1", "max-performance", "revision", "zlib-sirocco" ]} #"auto-chain-error"] }
+toml = "1.2.3"
+winnow = "1.0.5"
 
 mimalloc = { workspace = true }
 
