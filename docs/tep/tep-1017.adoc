@@ -344,9 +344,9 @@ ADR: https://github.com/tackler-ng/tackler/issues/160[GH #160]
 
 === Documentation
 
-* [ ] xref:./readme.adoc[]: Update TEP index
-* [ ] xref:../../README.adoc[]: new noteworthy feature
-* [ ] link:../../CHANGELOG[]: add new item
+* [x] xref:./readme.adoc[]: Update TEP index
+* [x] xref:../../README.adoc[]: new noteworthy feature
+* [x] link:../../CHANGELOG[]: add new item
 * [ ] T3DB file (TBD during implementation)
 * [x] Tackler new command
 ** [x] Welcome message

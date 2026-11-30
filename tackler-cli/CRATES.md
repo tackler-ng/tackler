@@ -39,29 +39,45 @@ on modern laptop.
 
 ## Project Status
 
-Tackler is two years old project, and it's reimplementation of
-10 years old Scala based system.  It is the only
-[supported version](https://tackler.fi/docs/tackler/latest/governance/)
-of Tackler.
+This is the
+[maintained and supported](https://tackler.fi/docs/tackler/latest/governance/)
+version of tackler plain text accounting system.
 
-Tackler is beyond
-[feature](https://tackler.fi/docs/tackler/latest/features/)
-parity with the old Scala version, and it's using the same base set of test
-reference vectors as the original tackler-mk1.
+Tackler is over 10 years old project, and its roots are in old Scala based system.
+This new Rust based implementation is about four years old
+and with over two years of stable releases. It's written by human.
+
+It is using the same base set of test vectors as the original tackler-mk1,
+and it's beyond
+[feature parity](https://tackler.fi/docs/tackler/latest/features/)
+with the old Scala version.
 
 **NOTE: Tackler is tested with 546 [tracked test vectors](https://github.com/tackler-ng/tackler-t3db)**
 
-All Tackler CLI functionality is supported, including 
-[Tackler Journal Format](https://tackler.fi/docs/tackler/latest/journal/format/), 
-transaction storages ([FS backend](https://tackler.fi/docs/tackler/latest/journal/fs-storage/), 
-[Gitoxide](https://github.com/GitoxideLabs/gitoxide/) based [Git backend](https://tackler.fi/docs/tackler/latest/journal/git-storage/)), 
-all reports 
-([Balance](https://tackler.fi/docs/tackler/latest/reports/report-balance/), 
-[Balance Group](https://tackler.fi/docs/tackler/latest/reports/report-balance-group/), 
-[Register](https://tackler.fi/docs/tackler/latest/reports/report-register/))
-and all exports 
-([Equity](https://tackler.fi/docs/tackler/latest/reports/export-equity/), 
-[Identity](https://tackler.fi/docs/tackler/latest/reports/export-identity/)).
+## Features
+
+See Tackler's documentation for
+[full list of features](https://tackler.fi/docs/tackler/latest/features/).
+Below are listed some of the most notable features.
+
+Tackler has simple, concise and unambiguous [Tackler Journal Format](https://tackler.fi/docs/tackler/latest/journal/format/).
+
+It has support for multiple transaction storage types ("journals"):
+* Plain ([Filesystem](https://tackler.fi/docs/tackler/latest/journal/fs-storage/) based journals
+* Native support for [Git SCM](https://tackler.fi/docs/tackler/latest/journal/git-storage/)
+  based journals with [Gitoxide](https://github.com/GitoxideLabs/gitoxide/)
+
+Multiple report types are supported:
+[Balance](https://tackler.fi/docs/tackler/latest/reports/report-balance/),
+[Balance Group](https://tackler.fi/docs/tackler/latest/reports/report-balance-group/) and
+[Register](https://tackler.fi/docs/tackler/latest/reports/report-register/)
+reports.
+
+As well multiple exports types:
+[Equity](https://tackler.fi/docs/tackler/latest/reports/export-equity/),
+[Identity](https://tackler.fi/docs/tackler/latest/reports/export-identity/) and
+[Accounts](https://tackler.fi/docs/tackler/latest/reports/export-accounts)
+exports.
 
 Other notable features are:
 
