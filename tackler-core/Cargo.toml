@@ -34,7 +34,7 @@ serde_json = { workspace = true }
 uuid = { workspace = true }
 itertools = { workspace = true }
 regex = { workspace = true }
-sha2 = "0.11.2"
+sha2 = "0.11.3"
 sha3 = "0.12.0"
 digest = "0.11.2"
 
