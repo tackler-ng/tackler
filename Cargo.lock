@@ -2109,7 +2109,6 @@ dependencies = [
 name = "tackler-rs"
 version = "0.13.0"
 dependencies = [
- "indoc",
  "log",
  "regex",
  "serde",
