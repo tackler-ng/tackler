@@ -24,6 +24,7 @@ name = "tackler_rs"
 path = "src/lib.rs"
 
 [dependencies]
+indoc.workspace = true
 log = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true, features = [ "std", "derive"] }
