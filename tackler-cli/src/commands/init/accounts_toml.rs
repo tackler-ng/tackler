@@ -16,6 +16,9 @@ accounts = [
     "Expenses:Sweets:Candy",
     "Expenses:Sweets:Ice·Cream",
     "Liabilities:Visa:4012_8888_8888_1881",
+    "Welcome:Message",
+    "Messages",
+    "Equity:Balance",
     {
         # Temporal Account: account with single, fully defined open-close validity period
         name = "Income:Salary:Initech",
@@ -32,12 +35,12 @@ accounts = [
         name = "Expenses:Tax",
         spans = [
             # A span must have both 'open' and 'close' defined
-            { open = 2025-01-01, close = 2025-01-31 },
             { open = 2026-01-01, close = 2026-01-31 },
+            { open = 2027-01-01, close = 2027-01-31 },
         ],
     },
-    "Welcome:Message",
-    "Messages",
-    "Equity:Balance",
+    # These inherit the open and close settings from the parent account
+    "Expenses:Tax:Property:Cottage",
+    "Expenses:Tax:Property:House",
 ]
 "#;
