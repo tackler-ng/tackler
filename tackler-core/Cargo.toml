@@ -25,7 +25,7 @@ path = "src/lib.rs"
 
 [dependencies]
 tackler-api =  { path = "../tackler-api",  version = "0.18.0" }
-tackler-rs =   { path = "../tackler-rs",   version = "0.13.0" }
+tackler-rs =   { path = "../tackler-rs",   version = "0.14.0-dev" }
 jiff = { workspace = true }
 log = { workspace = true }
 rust_decimal = { workspace = true }

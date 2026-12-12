@@ -50,6 +50,6 @@ $TACKLER_SH \
     --config $SUITE_PATH/$module/ok.toml \
     --input.fs.dir $SUITE_PATH/$module/txns-not-found \
     --input.fs.ext txn \
-    2>&1 | grep 'Tackler error:.* IO .*/core/txns-not-found: No such file or directory'
+    2>&1 | grep "Tackler error:.* IO .*/core/txns-not-found': No such file or directory"
 
 echo "check: ok"

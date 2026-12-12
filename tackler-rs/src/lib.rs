@@ -11,6 +11,7 @@
 #![forbid(unsafe_code)]
 
 use log::error;
+use std::error::Error;
 use std::fs::File;
 use std::io;
 use std::io::BufWriter;
@@ -121,12 +122,32 @@ pub fn get_paths_by_ext(base_dir: &Path, extension: &str) -> Result<Vec<PathBuf>
                 None => false,
             }
     }
-    let dir_entries: Result<Vec<DirEntry>, _> = WalkDir::new(base_dir)
+    let dir_entries: Vec<DirEntry> = match WalkDir::new(base_dir)
         .follow_links(true)
         .into_iter()
-        .collect();
+        .collect()
+    {
+        Ok(entries) => entries,
+        Err(err) => {
+            let err_path = if let Some(p) = err.path() {
+                p.to_string_lossy()
+            } else {
+                base_dir.to_string_lossy()
+            };
 
-    let paths: Vec<PathBuf> = dir_entries?
+            let msg = match err.source() {
+                Some(e) => {
+                    format!("IO error with path '{err_path}': {e}")
+                }
+                None => {
+                    format!("IO error with path '{err}'")
+                }
+            };
+            return Err(msg.into());
+        }
+    };
+
+    let paths: Vec<PathBuf> = dir_entries
         .iter()
         .filter(|e| is_txn_file(e, extension))
         .map(|x| x.path().to_owned())

@@ -30,7 +30,7 @@ regex = { workspace = true }
 rust_decimal = { workspace = true }
 serde = { workspace = true, features = [ "derive", "rc" ] }
 serde_json = { workspace = true }
-tackler-rs = { path = "../tackler-rs", version = "0.13.0" }
+tackler-rs = { path = "../tackler-rs", version = "0.14.0-dev" }
 uuid = { workspace = true }
 
 [dev-dependencies]

@@ -4,7 +4,7 @@
 #
 [package]
 name = "tackler-rs"
-version = "0.13.0"
+version = "0.14.0-dev"
 description = "Rusty Services for Tackler accounting engine with native GIT SCM support"
 edition.workspace = true
 license.workspace = true
@@ -28,7 +28,7 @@ indoc.workspace = true
 log = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true, features = [ "std", "derive"] }
-walkdir = "2.5.0"
+walkdir = "3.1.0"
 
 [dev-dependencies]
 serde_json = { workspace = true }
