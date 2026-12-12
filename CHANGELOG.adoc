@@ -21,7 +21,7 @@ New features:
 Changed functionality:
 
 * (Internal) Refactored internal account handling
-* (Internal) Refactored settings and internal state (accounts) into separated data types
+* (Internal) Refactored settings and internal state (accounts) into separated data structures
 
 
 ==== Fixes

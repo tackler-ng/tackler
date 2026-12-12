@@ -8,7 +8,7 @@ image:https://tackler.fi/img/badge-matrix.svg["matrix: tackler", link="https://m
 = Tackler
 
 link:https://tackler.fi/[Tackler] is fast (1), reliable bookkeeping engine
-with native GIT SCM support for plain text accounting, written in Rust.
+with native GIT SCM support for plain text accounting, written in Rust, by humans.
 
 ----
 cargo install --locked tackler # (2)
@@ -48,7 +48,7 @@ version of tackler plain text accounting system.
 Tackler is over 10 years old project,
 and its roots are in old Scala based system.
 This new Rust based implementation is about four years old
-and with over two years of stable releases. It's written by human.
+and with over two years of stable releases. It's written by humans.
 
 It is using the same base set of test vectors as the original tackler-mk1,
 and it's beyond
