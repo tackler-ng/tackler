@@ -1,0 +1,16 @@
+
+2025-01-01 'Just small rounding errors
+  Assets:Cash   1000
+  Income:Salary:Initech
+
+2026-01-01 'First salary from Acme
+   Assets:Cash   100
+   Income:Salary:Acme·Inc
+
+2026-12-01 'Some candies for holidays
+   Expenses:Sweets:Candy   1000
+   Liabilities:Visa:card·1881
+
+2026-12-31 'Visa payment
+   Liabilities:Visa:card·1881  1000
+   Assets:Cash

@@ -87,6 +87,9 @@ _examples-test target: (_build target)
     target/{{ target }}/tackler --config examples/maple.toml
     target/{{ target }}/tackler --config examples/solar.toml
     target/{{ target }}/tackler --config examples/solar.toml --pricedb examples/solar/txns/se-sold.db
+    target/{{ target }}/tackler --config examples/temporal.toml
+    target/{{ target }}/tackler --config examples/temporal.toml --input.fs.dir err-txns --strict.mode false
+    target/{{ target }}/tackler --config examples/temporal.toml --input.fs.dir empty --hide-empty
 
 _build target:
     @if [ "debug" = "{{ target }}" ]; then cargo build --bin tackler; else cargo build --release --bin tackler; fi

@@ -150,3 +150,43 @@ target/release/tackler \
 The full example is on Tackler's site: link:https://tackler.fi/docs/tackler/latest/examples/high-low-security/[High-Low Security Accounting]
 
 
+=== Temporal Accounts
+
+Temporal account specifications are defined in  link:temporal/conf/accounts.toml[Chart of Accounts].
+
+.Valid temporal journal
+----
+target/release/tackler \
+    --config examples/temporal.toml
+----
+
+.Journal with invalid data (wrong date for txn)
+----
+target/release/tackler \
+   --config examples/temporal.toml \
+   --input.fs.dir err-txns
+----
+
+.Journal with invalid data with strict mode off
+----
+target/release/tackler \
+   --config examples/temporal.toml \
+   --input.fs.dir err-txns \
+   --strict.mode false
+----
+
+
+.Balance with empty accounts
+----
+target/release/tackler \
+   --config examples/temporal.toml \
+   --input.fs.dir empty
+----
+
+.Hide empty accounts from balance
+----
+target/release/tackler \
+   --config examples/temporal.toml \
+   --input.fs.dir empty \
+   --hide-empty
+----

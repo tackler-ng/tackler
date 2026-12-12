@@ -61,5 +61,8 @@ jobs:
       - run: target/release/tackler --config examples/maple.toml
       - run: target/release/tackler --config examples/solar.toml
       - run: target/release/tackler --config examples/solar.toml --pricedb examples/solar/txns/se-sold.db
+      - run: target/release/tackler --config examples/temporal.toml
+      - run: target/release/tackler --config examples/temporal.toml --input.fs.dir err-txns --strict.mode false
+      - run: target/release/tackler --config examples/temporal.toml --input.fs.dir empty --hide-empty
       - run: tests/sh/test-runner-ng.sh
 

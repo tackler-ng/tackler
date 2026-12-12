@@ -1,0 +1,33 @@
+###
+### Temporal Account Specifications Example
+###
+###    Accounts with 'open' - 'close' temporal specification,
+###    and an example of how to hide empty accounts
+###
+[kernel]
+strict = true
+audit = { mode = false, hash = "SHA-256" }
+ext-id = { unique = false }
+timestamp = { default-time = 00:00:00, timezone = { name = "UTC" } }
+
+input = { storage = "fs", fs = { path = "temporal", dir = "txns", ext = "txn" } }
+
+[transaction]
+accounts    = { path = "temporal/conf/accounts.toml" }
+commodities = { path = "none" }
+tags        = { path = "none" }
+
+[report]
+report-timezone = "UTC"
+scale = { min = 2, max = 2 }
+formats = [ "txt" ]
+accounts = [ "Income(:.*)?", "Assets(:.*)?", "Expenses(:.*)?", "Liabilities(:.*)?"]
+targets = [ "balance", "register" ]
+
+balance       = { title = "Balance Report", type = "tree" , accounts = [ "Assets(:.*)?", "Liabilities(:.*)?" ] }
+balance-group = { title = "Balance Group Report", type = "tree", group-by = "month" }
+register      = { title = "Register Report" }
+
+[export]
+targets = [ ]
+equity = { accounts = [ "Assets(:.*)?", ], equity-account = "Equity:Balance" }
