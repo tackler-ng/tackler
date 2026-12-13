@@ -37,7 +37,7 @@ pub(crate) fn get_txt(name: &str) -> String {
     Welcome:Message 1
     Messages
 
-2026-12-01 'Temporal Accounts with open - close specifications
+2026-12-14 'Temporal Accounts with open - close specifications
     ; See '{name}/conf/accounts.toml' for examples and
     ; https://tackler.fi/docs/tackler/latest/reference/accounts-toml/
     ; for full documentation.

@@ -20,23 +20,42 @@ accounts = [
     "Messages",
     "Equity:Balance",
     {
-        # Temporal Account: account with single, fully defined open-close validity period
+        # Temporal Account with fully defined '[..)' open-close validity period
+        # The account was open for full year of 2025
         name = "Income:Salary:Initech",
-        open = 2025-01-01,  # this is optional, if missing, then open from the beginning of time
-        close = 2026-01-01, # this is optional, if missing, then open 'til the end of time
+        open = 2025-01-01,
+        close = 2026-01-01,
     },
     {
-        # Temporal Account: account with single, open ended validity period
+        # Temporal Account with half-defined '[..' validity period
+        # The account was opened Jan 1st 2026, transactions on Jan 1st 2026 or
+        # after that are valid
         name = "Income:Salary:Acme·Inc",
         open = 2026-01-01,
     },
     {
-        # Temporal Account: sporadic open spans
+        # Temporal Account with half-defined '..)' validity period
+        # The account is closed on Jan 1st 2025, transactions on Jan 1st 2025 or
+        # after that are invalid
+        name = "Assets:Accounts:BOA",
+        close = 2025-01-01,
+    },
+    {
+        # Temporal Account with intraday precision
+        name = "Expenses:New·Years·Eve:Fireworks",
+        # with time, timezone offset is based on configured default
+        open = 2026-12-31 22:00:00,
+         # with time and offset
+        close = 2027-01-01 02:00:00+02:00,
+    },
+    {
+        # Temporal Account with sporadic time spans
         name = "Expenses:Tax",
         spans = [
             # A span must have both 'open' and 'close' defined
-            { open = 2026-01-01, close = 2026-01-31 },
-            { open = 2027-01-01, close = 2027-01-31 },
+            # Valid tax payment season is January (for years 2026 and 2027)
+            { open = 2026-01-01, close = 2026-02-01 },
+            { open = 2027-01-01, close = 2027-02-01 },
         ],
     },
     # These inherit the open and close settings from the parent account

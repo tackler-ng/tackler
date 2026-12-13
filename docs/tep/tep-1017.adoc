@@ -351,15 +351,15 @@ ADR: https://github.com/tackler-ng/tackler/issues/160[GH #160]
 * [x] Tackler new command
 ** [x] Welcome message
 ** [x] tackler.toml / accounts.toml / commodities.toml / tags.toml
-* [ ] User docs
-** [ ] User Manual
-*** [ ] cli-arguments
-**** [ ] `--hide-emtpy`
-** [ ] accounts.toml - document `AccountSpec`,
-*** [ ] fields,
-*** [ ] spans
-*** [ ] validation,
-** [ ] examples - add an `accounts.toml` example showing flat
+* [x] User docs
+** [x] User Manual
+*** [x] cli-arguments
+**** [x] `--hide-emtpy`
+** [x] accounts.toml - document `AccountSpec`,
+*** [x] fields,
+*** [x] spans
+*** [x] validation,
+** [x] examples - add an `accounts.toml` example showing flat
        `AccountSpecs` coexistence and a spans example
 
 
