@@ -198,3 +198,38 @@ impl IndocUtils for str {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use indoc::indoc;
+
+    #[test]
+    fn test_prefix_on_first_line() {
+        let expected = "def hello():\n    print('Hello, bar!')\n\nhello()\n";
+        let res = indoc! {
+            "|def hello():
+             |    print('Hello, bar!')
+             |
+             |hello()
+             |"
+        }
+        .strip_margin();
+
+        assert_eq!(res, expected);
+    }
+
+    #[test]
+    fn test_prefix_on_second_line() {
+        let expected = "def hello():\n    print('Hello, bar!')\n\nhello()\n";
+        let res = indoc! {
+             "def hello():
+             |    print('Hello, bar!')
+             |
+             |hello()
+             |"
+        }
+        .strip_margin();
+        assert_eq!(res, expected);
+    }
+}
