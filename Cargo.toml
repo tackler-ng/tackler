@@ -42,14 +42,14 @@ codegen-units = 1
 
 [workspace.dependencies]
 base64 = { version = "0.23.1" }
-indoc = "2.0.6"
+indoc = "2.0.8"
 jiff = { version = "1.1.1", features = [ "serde" ]}
 rust_decimal = { version = "1.43.0", features= ["serde-with-arbitrary-precision" ]}
 rust_decimal_macros = { version = "1.40.0" }
 uuid = { version = "1.29.3", default-features = false, features = [ "serde" ] }
-log = "0.4.29"
-regex =  { version = "1.13.1" }
-serde = { version = "1.0.229", default-features = false }
-serde_json = { version = "1.0.151" , default-features = false, features = [ "std", "arbitrary_precision" ] }
+log = "0.4.35"
+regex =  { version = "1.13.2" }
+serde = { version = "1.0.230", default-features = false }
+serde_json = { version = "1.0.157" , default-features = false, features = [ "std", "arbitrary_precision" ] }
 itertools = "0.15.0"
 mimalloc = { version = "0.1.52" }

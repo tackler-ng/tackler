@@ -36,7 +36,7 @@ itertools = { workspace = true }
 regex = { workspace = true }
 sha2 = "0.11.3"
 sha3 = "0.12.0"
-digest = "0.11.2"
+digest = "0.11.3"
 
 gix = { version = "0.91.0", default-features = false, features = [ "sha1", "max-performance", "revision", "zlib-sirocco" ]} #"auto-chain-error"] }
 toml = "1.2.3"
@@ -47,7 +47,7 @@ mimalloc = { workspace = true }
 [dev-dependencies]
 rust_decimal_macros = { workspace = true }
 indoc = { workspace = true }
-criterion = { version = "0.8.1", features = ["html_reports"] }
+criterion = { version = "0.8.2", features = ["html_reports"] }
 
 [[bench]]
 name = "parser_bench"
