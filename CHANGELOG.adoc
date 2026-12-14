@@ -11,7 +11,7 @@
 New features:
 
 * Temporal support for Chart of Accounts (xref:docs/tep/tep-1017.adoc[TEP-1017])
-  ** Accounts with `open`, `close` and `timespan` specifications
+  ** Accounts with `open`, `close` and `timespans` specifications
   ** Advanced configuration is backward compatible with original Chart of Accounts format
 
 * Functionality to hide empty accounts from Balance and Balance Group reports

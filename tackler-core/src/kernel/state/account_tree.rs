@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 use crate::config::Account;
-use crate::config::Spans;
+use crate::config::Timespans;
 use crate::model::{AccountTreeNode, Commodity};
 use crate::{config, tackler};
 use itertools::Itertools;
@@ -117,26 +117,28 @@ impl AccountTree {
         // a) Check temporal settings (this is about ok)
         // b) Update ATN if it's missing temporal and parent have one
         // b.1) This is mess, find a better way to update while folding references etc.
-        let spans: Vec<Option<(String, Spans)>> = self
+        let timespans: Vec<Option<(String, Timespans)>> = self
             .defined_accounts
             .iter()
             .sorted_unstable_by(|a, b| a.1.depth_first(b.1))
-            .map(|kv| -> Result<Option<(String, Spans)>, tackler::Error> {
-                if kv.1.account.is_temporal() {
-                    let _ = self.check_temporality(kv.1, Some(kv.1.clone()))?;
-                    // No need to update: I already have my own temporal definition
-                    Ok(None)
-                } else if let Some(temporal) = self.check_temporality(kv.1, None)? {
-                    // Temporal for me has to be updated: One of my parents had temporal definition
-                    Ok(Some((kv.1.account.spec.name.clone(), temporal)))
-                } else {
-                    // No need to update: Neither me, nor any of my parents have temporal definition
-                    Ok(None)
-                }
-            })
+            .map(
+                |kv| -> Result<Option<(String, Timespans)>, tackler::Error> {
+                    if kv.1.account.is_temporal() {
+                        let _ = self.check_temporality(kv.1, Some(kv.1.clone()))?;
+                        // No need to update: I already have my own temporal definition
+                        Ok(None)
+                    } else if let Some(temporal) = self.check_temporality(kv.1, None)? {
+                        // Temporal for me has to be updated: One of my parents had temporal definition
+                        Ok(Some((kv.1.account.spec.name.clone(), temporal)))
+                    } else {
+                        // No need to update: Neither me, nor any of my parents have temporal definition
+                        Ok(None)
+                    }
+                },
+            )
             .try_collect()?;
 
-        spans.into_iter().flatten().for_each(|i| {
+        timespans.into_iter().flatten().for_each(|i| {
             let a = self
                 .defined_accounts
                 .get_mut(i.0.as_str())
@@ -144,7 +146,7 @@ impl AccountTree {
             Arc::get_mut(a)
                 .expect("IE: ATN with temporal check")
                 .account
-                .spans = Some(i.1);
+                .timespans = Some(i.1);
         });
         Ok(())
     }
@@ -212,7 +214,7 @@ impl AccountTree {
         &self,
         atn: &Arc<AccountTreeNode>,
         child_with_temporal: Option<Arc<AccountTreeNode>>,
-    ) -> Result<Option<Spans>, tackler::Error> {
+    ) -> Result<Option<Timespans>, tackler::Error> {
         if atn.is_root() {
             return Ok(None);
         }
@@ -228,8 +230,8 @@ impl AccountTree {
             Err(msg.into())
         } else if let Some(temporal) = self.check_temporality(&parent, child_with_temporal)? {
             Ok(Some(temporal))
-        } else if parent.account.spans.is_some() {
-            Ok(parent.account.spans.clone())
+        } else if parent.account.timespans.is_some() {
+            Ok(parent.account.timespans.clone())
         } else {
             Ok(None)
         }

@@ -32,7 +32,7 @@ pub(crate) struct AccountSpec {
     pub(crate) name: String,
     pub(crate) open: Option<toml::value::Datetime>,
     pub(crate) close: Option<toml::value::Datetime>,
-    pub(crate) spans: Option<Vec<SpanSpec>>,
+    pub(crate) timespans: Option<Vec<TimespanSpec>>,
 }
 
 impl AccountSpec {
@@ -47,7 +47,7 @@ impl AccountSpec {
         let my_indent = indent + INDENT_INC;
         let mind = " ".repeat(my_indent);
 
-        if self.open.is_none() && self.close.is_none() && self.spans.is_none() {
+        if self.open.is_none() && self.close.is_none() && self.timespans.is_none() {
             write!(f, "{indstr}\"{}\"", self.name)
         } else {
             writeln!(f, "{indstr}{{")?;
@@ -58,10 +58,10 @@ impl AccountSpec {
             if let Some(close) = self.close {
                 writeln!(f, "{mind}close = {},", datetime_pretty_string(&close)?)?;
             }
-            if let Some(spans) = &self.spans {
-                writeln!(f, "{mind}spans = [")?;
-                for span in spans.iter().sorted() {
-                    span.pretty_serialize(f, my_indent + INDENT_INC)?;
+            if let Some(timespans) = &self.timespans {
+                writeln!(f, "{mind}timespans = [")?;
+                for timespan in timespans.iter().sorted() {
+                    timespan.pretty_serialize(f, my_indent + INDENT_INC)?;
                     writeln!(f, ",")?;
                 }
                 writeln!(f, "{mind}],")?;
@@ -79,12 +79,12 @@ impl Display for AccountSpec {
 
 #[derive(Debug, Clone, Eq, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct SpanSpec {
+pub(crate) struct TimespanSpec {
     pub(crate) open: toml::value::Datetime,
     pub(crate) close: toml::value::Datetime,
 }
 
-impl SpanSpec {
+impl TimespanSpec {
     fn pretty_serialize(&self, f: &mut std::fmt::Formatter<'_>, indent: usize) -> std::fmt::Result {
         write!(f, "{}{{ ", " ".repeat(indent))?;
         write!(f, "open = {}, ", datetime_pretty_string(&self.open)?)?;
@@ -93,13 +93,13 @@ impl SpanSpec {
     }
 }
 
-impl PartialOrd for SpanSpec {
+impl PartialOrd for TimespanSpec {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for SpanSpec {
+impl Ord for TimespanSpec {
     fn cmp(&self, other: &Self) -> Ordering {
         match self.open.cmp(&other.open) {
             Ordering::Less => Ordering::Less,
@@ -115,7 +115,7 @@ struct AccountT {
     name: String,
     open: Option<toml::value::Datetime>,
     close: Option<toml::value::Datetime>,
-    spans: Option<Vec<SpanSpec>>,
+    timespans: Option<Vec<TimespanSpec>>,
 }
 
 impl TryFrom<toml::Value> for AccountSpec {
@@ -124,9 +124,9 @@ impl TryFrom<toml::Value> for AccountSpec {
         match value {
             toml::Value::Table(t) => {
                 let at: AccountT = t.try_into()?;
-                if at.spans.is_some() && (at.open.is_some() || at.close.is_some()) {
+                if at.timespans.is_some() && (at.open.is_some() || at.close.is_some()) {
                     let msg = format!(
-                        "Account '{}' has main open-close section and spans defined",
+                        "Account '{}' has defined both open close and timespans",
                         at.name
                     );
                     Err(msg.into())
@@ -135,7 +135,7 @@ impl TryFrom<toml::Value> for AccountSpec {
                         name: at.name,
                         open: at.open,
                         close: at.close,
-                        spans: at.spans,
+                        timespans: at.timespans,
                     };
                     Ok(a)
                 }
@@ -155,9 +155,9 @@ mod tests {
     use std::fmt;
     use tackler_rs::IndocUtils;
 
-    impl SpanSpec {
+    impl TimespanSpec {
         fn debug_print(&self) -> String {
-            struct PrettyFmt<'a>(&'a SpanSpec);
+            struct PrettyFmt<'a>(&'a TimespanSpec);
             impl Display for PrettyFmt<'_> {
                 fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
                     self.0.pretty_serialize(f, 2)
@@ -168,7 +168,7 @@ mod tests {
     }
 
     #[test]
-    fn span_ok() {
+    fn timespan_ok() {
         let tests = vec![
             (
                 "\nopen = 2025-01-01 \n close = 2026-01-01",
@@ -196,7 +196,7 @@ mod tests {
             ),
         ];
         for test in tests {
-            let spec: Result<SpanSpec, _> = toml::from_str(test.0);
+            let spec: Result<TimespanSpec, _> = toml::from_str(test.0);
             assert!(spec.is_ok());
             let spec = spec.unwrap(/*:test:*/);
 
@@ -204,14 +204,14 @@ mod tests {
         }
     }
     #[test]
-    fn span_err() {
+    fn timespan_err() {
         let tests = vec![
             "\nopen = 2025-01-01 \n",
             "\nclose = 2025-01-01 \n",
             "\nopen = 2025-01-01 \n close = 2026-01-01 \n valid = 0",
         ];
         for test in tests {
-            let spec: Result<SpanSpec, _> = toml::from_str(test);
+            let spec: Result<TimespanSpec, _> = toml::from_str(test);
             assert!(spec.is_err());
         }
     }
@@ -264,12 +264,12 @@ mod tests {
             (
                 r#"
                  name = "eman"
-                 spans = [ { open = 2025-01-01, close = 2026-01-01 } ]
+                 timespans = [ { open = 2025-01-01, close = 2026-01-01 } ]
                 "#,
                 indoc!(
                     r#"|    {
                        |        name = "eman",
-                       |        spans = [
+                       |        timespans = [
                        |            { open = 2025-01-01, close = 2026-01-01 },
                        |        ],
                        |    }"#
@@ -279,7 +279,7 @@ mod tests {
             (
                 r#"
                  name = "eman"
-                 spans = [ { open = 2025-01-01, close = 2026-01-01 },
+                 timespans = [ { open = 2025-01-01, close = 2026-01-01 },
                  { open = 2024-01-01, close = 2025-01-01 },
                  { open = 2026-01-01, close = 2027-01-01 },
                  ]
@@ -287,7 +287,7 @@ mod tests {
                 indoc!(
                     r#"|    {
                        |        name = "eman",
-                       |        spans = [
+                       |        timespans = [
                        |            { open = 2024-01-01, close = 2025-01-01 },
                        |            { open = 2025-01-01, close = 2026-01-01 },
                        |            { open = 2026-01-01, close = 2027-01-01 },

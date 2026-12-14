@@ -8,26 +8,26 @@ use crate::config::toml_datetime_to_zoned;
 use crate::tackler;
 use jiff::ZonedDateTime;
 
-pub(crate) type Spans = Vec<(Option<ZonedDateTime>, Option<ZonedDateTime>)>;
+pub(crate) type Timespans = Vec<(Option<ZonedDateTime>, Option<ZonedDateTime>)>;
 
 #[derive(Debug, Clone, Eq, PartialEq, Default)]
 pub(crate) struct Account {
-    pub(crate) spans: Option<Spans>,
+    pub(crate) timespans: Option<Timespans>,
     pub(crate) spec: AccountSpec,
 }
 impl Account {
     pub(crate) fn is_temporal(&self) -> bool {
-        self.spans.is_some()
+        self.timespans.is_some()
     }
 
     pub(crate) fn from(name: &str) -> Self {
         Account {
-            spans: None,
+            timespans: None,
             spec: AccountSpec::from_str(name),
         }
     }
     pub(crate) fn try_with(acc_spec: AccountSpec, ts: &Timestamp) -> Result<Self, tackler::Error> {
-        let mut spans = if let Some(raw_spans) = &acc_spec.spans {
+        let mut timespans_opt = if let Some(raw_spans) = &acc_spec.timespans {
             assert!(acc_spec.open.is_none());
             assert!(acc_spec.close.is_none());
 
@@ -61,14 +61,14 @@ impl Account {
                     });
 
             if overlapping.0 {
-                let msg = format!("Account '{}' has overlapping spans items", acc_spec.name);
+                let msg = format!("Account '{}' has overlapping timespans", acc_spec.name);
                 return Err(msg.into());
             }
 
             let ov = v.into_iter().map(|i| (Some(i.0), Some(i.1))).collect();
             Some(ov)
         } else if acc_spec.open.is_some() || acc_spec.close.is_some() {
-            assert!(acc_spec.spans.is_none());
+            assert!(acc_spec.timespans.is_none());
 
             let open = acc_spec
                 .open
@@ -84,8 +84,8 @@ impl Account {
             None
         };
 
-        if let Some(spans) = &mut spans {
-            let inverted = spans.iter().position(|v| {
+        if let Some(timespans) = &mut timespans_opt {
+            let inverted = timespans.iter().position(|v| {
                 if let Some(open) = &v.0
                     && let Some(close) = &v.1
                 {
@@ -95,10 +95,10 @@ impl Account {
                 }
             });
             if inverted.is_some() {
-                let msg = format!("Account '{}' has inverted span", acc_spec.name);
+                let msg = format!("Account '{}' has inverted timespan", acc_spec.name);
                 return Err(msg.into());
             }
-            let no_gap = spans.iter().position(|v| {
+            let no_gap = timespans.iter().position(|v| {
                 if let Some(open) = &v.0
                     && let Some(close) = &v.1
                 {
@@ -108,20 +108,23 @@ impl Account {
                 }
             });
             if no_gap.is_some() {
-                let msg = format!("Account '{}' has no-span span", acc_spec.name);
+                let msg = format!(
+                    "Account '{}' has timespan with no span: open and close are same",
+                    acc_spec.name
+                );
                 return Err(msg.into());
             }
         }
 
         let a: Account = Account {
-            spans,
+            timespans: timespans_opt,
             spec: acc_spec,
         };
         Ok(a)
     }
     pub(crate) fn is_open(&self, ts: &ZonedDateTime) -> bool {
-        if let Some(spans) = &self.spans {
-            spans
+        if let Some(timespans) = &self.timespans {
+            timespans
                 .iter()
                 .position(|i| {
                     let open = i.0.as_ref();
@@ -151,7 +154,7 @@ mod tests {
 
     #[test]
     // test: 153b0817-7c48-4050-980f-7a39cf68ced3
-    // desc: AccountSpec combinations (plain, open, open-close, close, spans)
+    // desc: AccountSpec combinations (plain, open, open-close, close, timespans)
     #[allow(clippy::too_many_lines)]
     fn test_ok_conf() {
         let confs = [
@@ -196,7 +199,7 @@ mod tests {
             (
                 r#"
                 name = "a:b:c"
-                spans = [
+                timespans = [
                     { open = 2025-10-20, close = 2025-10-21 },
                     { open = 2026-10-20, close = 2026-10-21 },
                 ]
@@ -216,7 +219,7 @@ mod tests {
                 // desc: provided date, default time and offset
                 r#"
                 name = "a:b:c"
-                spans = [
+                timespans = [
                     { open = 2025-01-01, close = 2026-01-01 },
                     { open = 2026-01-01, close = 2027-01-01 },
                 ]
@@ -262,12 +265,12 @@ mod tests {
 
             let acc = res.unwrap(/*:test:*/);
 
-            for (span_number, span) in (1..).zip(&conf.1) {
-                let ts: ZonedDateTime = span.0.parse().unwrap(/*:test:*/);
+            for (span_number, timespan) in (1..).zip(&conf.1) {
+                let ts: ZonedDateTime = timespan.0.parse().unwrap(/*:test:*/);
                 assert_eq!(
                     acc.is_open(&ts),
-                    span.1,
-                    "\nOffending test number: {count}, span number: {span_number}\n",
+                    timespan.1,
+                    "\nOffending test number: {count}, timespan number: {span_number}\n",
                 );
             }
         }
@@ -297,7 +300,7 @@ mod tests {
             (
                 r#"
                 name = "a:b:c"
-                spans = [
+                timespans = [
                     { open = 2024-01-01, close = 2024-02-01 },
                     { open = 2025-02-01, close = 2025-01-01 },
                     { open = 2026-01-01, close = 2026-02-01 },
@@ -308,7 +311,7 @@ mod tests {
             (
                 r#"
                 name = "a:b:c"
-                spans = [
+                timespans = [
                     { open = 2024-01-01, close = 2024-02-01 },
                     { open = 2026-01-01, close = 2026-02-01 },
                     { open = 2025-01-01, close = 2026-02-01 },
@@ -319,7 +322,7 @@ mod tests {
             (
                 r#"
                 name = "a:b:c"
-                spans = [
+                timespans = [
                     { open = 2024-01-01, close = 2024-02-01 },
                     { open = 2026-01-01, close = 2026-02-01 },
                     { open = 2024-01-01, close = 2025-02-01 },
@@ -330,7 +333,7 @@ mod tests {
             (
                 r#"
                 name = "a:b:c"
-                spans = [
+                timespans = [
                     { open = 2025-01-01, close = 2025-02-01 },
                     { open = 2026-01-01, close = 2026-02-01 },
                     { open = 2026-01-02, close = 2026-01-03 },

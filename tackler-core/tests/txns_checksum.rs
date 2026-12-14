@@ -1,5 +1,5 @@
 /*
- * Tackler-NG 2025
+ * Tackler-NG 2025-2026
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -227,7 +227,7 @@ mod txns_checksum {
             end: "2019-03-01 00:00:00Z".parse().unwrap(/*:test:*/),
         };
 
-        let span = TxnFilterAND {
+        let timespan = TxnFilterAND {
             txn_filters: vec![
                 TxnFilter::TxnFilterTxnTSBegin(ts_begin),
                 TxnFilter::TxnFilterTxnTSEnd(ts_end),
@@ -235,7 +235,7 @@ mod txns_checksum {
         };
 
         let filter = FilterDefinition {
-            txn_filter: TxnFilter::TxnFilterAND(span),
+            txn_filter: TxnFilter::TxnFilterAND(timespan),
         };
 
         let txn_set = txns_all.filter(&filter).unwrap(/*:test:*/);

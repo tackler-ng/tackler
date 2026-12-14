@@ -2,7 +2,7 @@
  * Tackler-NG 2024-2026
  * SPDX-License-Identifier: Apache-2.0
  */
-pub(crate) use crate::config::items::account::{Account, Spans};
+pub(crate) use crate::config::items::account::{Account, Timespans};
 use crate::config::spec_items::{
     AccountsPathSpec, AccountsSpec, AuditSpec, BalanceGroupSpec, BalanceSpec, CommoditiesPathSpec,
     CommoditiesSpec, ConfigSpec, EquitySpec, ExportSpec, ExtIdSpec, FsSpec, GitSpec, InputSpec,

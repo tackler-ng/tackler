@@ -18,7 +18,7 @@ pub(crate) use items::Scale;
 pub use items::StorageType;
 pub(crate) use items::Tags;
 pub(crate) use items::account::Account;
-pub(crate) use items::{Accounts, Spans};
+pub(crate) use items::{Accounts, Timespans};
 use jiff::tz::TimeZone;
 use jiff::{ZonedDateTime, tz};
 use toml::value::Offset;

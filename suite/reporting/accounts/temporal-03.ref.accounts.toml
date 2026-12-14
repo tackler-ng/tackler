@@ -10,7 +10,7 @@ accounts = [
     },
     {
         name = "Expenses:Tax",
-        spans = [
+        timespans = [
             { open = 2025-01-01, close = 2025-01-31 },
             { open = 2026-01-01, close = 2026-01-31 },
         ],

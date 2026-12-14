@@ -1,8 +1,7 @@
 = TEP-1017: Advanced Chart of Accounts
 
 Advanced Chart of Accounts specifications: support for temporal settings
-per-account (open / close time specification, and support for multiple time
-spans).
+per-account (open / close time specification, and support for multiple timespans).
 
 Github issue: https://github.com/tackler-ng/tackler/issues/154
 
@@ -50,7 +49,7 @@ Sub-changes:
 * New `AccountSpec` element type for `accounts` arrays in `accounts.toml`
 * Accounts with temporal validity definitions
 ** Per-account `open` and `close` times (half-open interval `[open, close)`)
-** Per-account list of open-close pairs (spans)
+** Per-account list of open-close pairs (timespans)
 * Strict-mode enforcement of temporal settings; relaxed mode is unchanged
 * TBD: Reports and exports respect declared periods
 
@@ -83,9 +82,9 @@ accounts = [
         open = 2026-01-01,
     },
     {
-        # Account Specification: sporadic open with time spans
+        # Account Specification: with sporadic timespans
         name = "Expenses:Tax",
-        spans = [
+        timespans = [
             # both open and close must be defined
             { open = 2025-01-01, close = 2025-01-31 },
             { open = 2026-01-01, close = 2026-01-31 },
@@ -126,7 +125,7 @@ accept the same temporal forms Tackler already accepts in txn headers:
   This is the expected form for the common case, account closes "on a day."
 * **Local datetime** (`2023-12-31T14:30:00`) - likewise normalized
   the same as in a txn header (configured timezone is used).
-  Use when sub-day precision matters  (e.g. system cutovers,
+  Use when intraday precision matters  (e.g. system cutovers,
   exchange go-live times, audit-grade events).
 * **Offset datetime** (`2023-12-31T14:30:00+02:00` or `…Z`) - used
   as-is.
@@ -135,7 +134,7 @@ The existing timestamp conventions are reused, so an `open` / `close` value
 behaves identically to a txn timestamp written in the same way.
 
 It also keeps forward compatibility: writing `close = 2023-12-31` today
-and later changing systems configured sub-day precision cut-off time
+and later changing systems configured intraday precision cut-off time
 (configured default time) is no-cost operation, and it won't change the
 internal temporal logic of journal (e.g. moving the cut-off time from midnight
 to midday), it's just single setting change.
@@ -145,15 +144,15 @@ Above can be supported natively with TOML datetime type.
 
 === Sub-change 3: Periods via repeated entries
 
-A spans e.g. (array of open-close pairs) is allowed and
+A timespans e.g. (array of open-close pairs) is allowed and
 represent disjoint periods for that account. A posting to an account
-is valid only if its txn time falls into some declared time span.
+is valid only if its txn time falls into some declared timespan.
 
-This temporal time span mechanism supports following use cases:
+This temporal timespan mechanism supports following use cases:
 * sporadic opens, e.g. seasonal accounts
 * close-then-reopen
 
-No nested spans are allowed, and spans are also not allowed with
+No nested timespans are allowed, and timespans are also not allowed with
 account's main open-close definitions.
 
 Implementation: sort by `open` and validate non-overlap.
@@ -206,10 +205,10 @@ New cli settings to hide empty (zero-sum) accounts with Balance and Balance Grou
 * [x] mixed-type array support
 * [x] `AccountSpec`
 ** [x] `name` required, string),
-** [x] time span, see <<validation>>
+** [x] timespan, see <<validation>>
 *** [x] `open` optional, TOML datetime (e.g. date, datetime or offset)
 *** [x] `close` optional, TOML datetime (e.g. date, datetime or offset)
-*** [x] `spans` optional, arrays of `open`-`close` pairs
+*** [x] `timespans` optional, arrays of `open`-`close` pairs
 * [x] Hide-emtpy for Balance family reports
 ** [x] Balance Report
 ** [x] Balance Group Report
@@ -228,8 +227,8 @@ No changes to the filtering machinery.
 This rules are enforced once, at config load time.
 
 * Same name in two `accounts = [...]` entries -> error
-* Multiple `spans` items with *overlapping* periods -> error
-* Multiple `spans` items with *disjoint* periods -> allowed
+* Multiple `timespans` items with *overlapping* periods -> error
+* Multiple `timespans` items with *disjoint* periods -> allowed
   This is the periods feature, Sub-change 3.
 * Any `open >= close` pair -> error.
 
@@ -357,10 +356,10 @@ ADR: https://github.com/tackler-ng/tackler/issues/160[GH #160]
 **** [x] `--hide-emtpy`
 ** [x] accounts.toml - document `AccountSpec`,
 *** [x] fields,
-*** [x] spans
+*** [x] timespans
 *** [x] validation,
 ** [x] examples - add an `accounts.toml` example showing flat
-       `AccountSpecs` coexistence and a spans example
+       `AccountSpecs` coexistence and a timespans example
 
 
 === Future Plans and Postponed (PP) Features
@@ -441,7 +440,7 @@ Normal, ok-case tests to validate functionality:
   `close` accepted, posting at `close` rejected (strict)
 * [x] `AccountSpec` with both `open` and `close`: half-open `[open,
   close)` membership
-* [x] `AccountSpec` with datetime `open` / `close`: sub-day boundary
+* [x] `AccountSpec` with datetime `open` / `close`: intraday boundary
   semantics
 * [x] `AccountSpec` with bare-date `open` / `close` is normalized
   identically to a bare-date txn timestamp
@@ -456,7 +455,7 @@ Normal, ok-case tests to validate functionality:
        and an `AccountSpec` block for everything else based on existing accounts.toml.
 ** [x] flat and AccountSpec
 ** [x] AccountSpec: open = None or close = None
-** [x] AccountSpec: spans
+** [x] AccountSpec: timespans
 ** [x] AccountSpec: open|close
 *** [x] date
 *** [x] datetime
@@ -481,8 +480,8 @@ Normal, ok-case tests to validate functionality:
 Various error cases:
 
 * [x] e: same name as plain entry and as `AccountSpec` entry
-* [x] e: two `spans` items  with overlapping periods
-* [x] e: `open >= close` within a span
+* [x] e: two `timespans` items  with overlapping periods
+* [x] e: `open >= close` within a timespan
 * [x] e: posting with date outside all declared periods (strict mode)
 
 * [x] e: Additional Err tests based on account trees https://github.com/tackler-ng/tackler/issues/161[ADR (GH 161)]

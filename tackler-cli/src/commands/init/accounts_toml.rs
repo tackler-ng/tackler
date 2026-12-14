@@ -49,10 +49,10 @@ accounts = [
         close = 2027-01-01 02:00:00+02:00,
     },
     {
-        # Temporal Account with sporadic time spans
+        # Temporal Account with sporadic timespans
         name = "Expenses:Tax",
-        spans = [
-            # A span must have both 'open' and 'close' defined
+        timespans = [
+            # A timespan must have both 'open' and 'close' defined
             # Valid tax payment season is January (for years 2026 and 2027)
             { open = 2026-01-01, close = 2026-02-01 },
             { open = 2027-01-01, close = 2027-02-01 },
