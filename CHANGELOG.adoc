@@ -4,17 +4,20 @@
 
 == Releases
 
-=== Tackler release XX.YY.Z
+=== Tackler release 26.12.1
 
 ==== New features and changes
 
 New features:
 
-* Temporal support for Chart of Accounts (xref:docs/tep/tep-1017.adoc[TEP-1017])
+* Support for link:https://tackler.fi/docs/tackler/latest/reference/accounts-toml/[temporal accounts]
   ** Accounts with `open`, `close` and `timespans` specifications
-  ** Advanced configuration is backward compatible with original Chart of Accounts format
+  ** Advanced configuration is backward compatible with the original Chart of Accounts format
+  ** Technical specificatoin xref:docs/tep/tep-1017.adoc[TEP-1017]
 
-* Functionality to hide empty accounts from Balance and Balance Group reports
+* Functionality to 
+  link:https://tackler.fi/docs/tackler/latest/reference/command-line/#hide-empty[hide empty accounts]
+  from Balance and Balance Group reports
   ** CLI `--hide-empty[=<true>|<false>]` switch
   ** Configuration option for Balance and Balance Group reports
 
@@ -65,10 +68,10 @@ MSRV:: 1.95.0
 |===
 |Component    | Version
 
-|Tackler CLI  | TODO: XX.YY.Z
-|tackler-core | TODO: No changes
-|tackler-api  | TODO: No changes
-|tackler-rs   | 0.14.0-dev
+|Tackler CLI  | 26.12.1
+|tackler-core | 0.20.0
+|tackler-api  | 0.19.0
+|tackler-rs   | 0.14.0
 |===
 
 
