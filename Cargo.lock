@@ -2053,7 +2053,7 @@ dependencies = [
 
 [[package]]
 name = "tackler"
-version = "26.12.1"
+version = "26.12.2-dev"
 dependencies = [
  "clap",
  "log",
