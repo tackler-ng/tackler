@@ -41,9 +41,9 @@ lto = true
 codegen-units = 1
 
 [workspace.dependencies]
-tackler-rs =   { path = "tackler-rs",   version = "0.14.0-dev" }
-tackler-api =  { path = "tackler-api",  version = "0.18.0" }
-tackler-core = { path = "tackler-core", version = "0.19.0" }
+tackler-rs =   { path = "tackler-rs",   version = "0.14.0" }
+tackler-api =  { path = "tackler-api",  version = "0.19.0" }
+tackler-core = { path = "tackler-core", version = "0.20.0" }
 
 base64 = { version = "0.23.1" }
 indoc = { version = "2.0.8" }
