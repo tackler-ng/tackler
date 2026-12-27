@@ -47,7 +47,7 @@ tackler-core = { path = "tackler-core", version = "0.20.0" }
 
 base64 = { version = "0.23.1" }
 indoc = { version = "2.0.8" }
-itertools = { version = "0.15.0" }
+itertools = { version = "0.16.0" }
 jiff = { version = "1.1.1", features = [ "serde" ]}
 log = { version = "0.4.35" }
 mimalloc = { version = "0.1.52" }
